@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>صافي نت - SafiNet</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
 body{background:#eef3f9;margin:0;padding-bottom:70px;color:#1a1a1a}
@@ -15,6 +16,7 @@ body{background:#eef3f9;margin:0;padding-bottom:70px;color:#1a1a1a}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid #e0e0e0}
 input,select,textarea,button{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:14px;box-sizing:border-box}
 button{background:#1976D2;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.green{background:#2e7d32}button.red{background:#d32f2f}button.orange{background:#ef6c00}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .item{border-bottom:1px solid #eee;padding:8px 0;font-size:14px}.item:last-child{border:none}
@@ -36,7 +38,7 @@ input:checked+.slider:before{transform:translateX(24px)}
 .seg{display:flex;border:1px solid #ccc;border-radius:20px;overflow:hidden;margin:6px 0}
 .seg button{background:#fff;color:#333;border:none;border-radius:0;margin:0;padding:9px;font-size:13px}
 .seg button.on{background:#00897b;color:#fff}
-#msg{padding:10px;border-radius:8px;margin:10px;display:none;font-weight:bold;text-align:center}
+#msg{position:fixed;top:10px;left:10px;right:10px;z-index:9999;padding:10px;border-radius:8px;display:none;font-weight:bold;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 </style>
 </head>
 <body>
@@ -74,18 +76,22 @@ input:checked+.slider:before{transform:translateX(24px)}
     <h4>➕ إضافة باقة</h4>
     <input id="pn" placeholder="اسم الباقة (مثال: كرت ابو 500)">
     <div class="row">
-      <input id="pc" type="number" placeholder="سعر الزبون">
-      <input id="ps" type="number" placeholder="سعر البقالة">
+      <input id="pc" type="text" inputmode="decimal" placeholder="سعر الزبون">
+      <input id="ps" type="text" inputmode="decimal" placeholder="سعر البقالة">
     </div>
-    <input id="pmin" type="number" placeholder="الحد الأدنى للتنبيه (مثلاً 10)" value="10">
-    <button class="green" onclick="addPkg()">حفظ الباقة</button>
+    <input id="pmin" type="text" inputmode="numeric" placeholder="الحد الأدنى للتنبيه (مثلاً 10)" value="10">
+    <button id="btnAddPkg" class="green" onclick="addPkg()">حفظ الباقة</button>
   </div>
 
   <!-- رفع كروت -->
   <div class="card">
     <h4>🎫 رفع كروت</h4>
     <select id="up"></select>
-    <textarea id="codes" rows="3" placeholder="أكواد الكروت (سطر لكل كود)"></textarea>
+
+    <input type="file" id="cardFile" accept=".pdf,.txt,.csv,text/plain,application/pdf" onchange="handleCardFile(event)">
+    <div class="sub">اختر ملف PDF أو TXT أو CSV لاستخراج الأكواد تلقائياً، أو اكتب الأكواد يدوياً بالأسفل (كود في كل سطر).</div>
+
+    <textarea id="codes" rows="4" placeholder="أكواد الكروت (سطر لكل كود، أو مفصولة بمسافات/فواصل)"></textarea>
     <button class="green" onclick="upCards()">رفع كروت</button>
   </div>
 
@@ -168,19 +174,25 @@ input:checked+.slider:before{transform:translateX(24px)}
 </div>
 
 <script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
 const db = supabase.createClient("https://ytjlbtsxdgqektklvbbp.supabase.co","sb_publishable_ulBLY5U99rnrtffoiQdlfw_4gp6CVYd");
 let u = JSON.parse(localStorage.getItem("sn")||"null");
 let cachedPkgs = [];
 let cachedPromo = {accum_active:false, required_count:20, scope:'all', send_method:'auto', excluded_packages:[]};
 let tempExcluded = [];
 
-function m(t,c){let e=document.getElementById("msg");e.textContent=t;e.style.background=c;e.style.display="block";setTimeout(()=>e.style.display="none",4000)}
+function toEnDigits(str){ return String(str).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))); }
+function numVal(id){ return Number(toEnDigits(document.getElementById(id).value).trim()); }
+function m(t,c){let e=document.getElementById("msg");e.textContent=t;e.style.background=c;e.style.display="block";setTimeout(()=>e.style.display="none",4500)}
 
 async function go(){
   let r=document.getElementById("role").value;
   let n=document.getElementById("uname").value.trim();
-  let p=document.getElementById("phone").value.trim();
-  let pin=document.getElementById("pin").value.trim();
+  let p=toEnDigits(document.getElementById("phone").value.trim());
+  let pin=toEnDigits(document.getElementById("pin").value.trim());
   if(!n||!p||!pin)return m("أكمل البيانات وكلمة السر","#fdd");
   let {data,error}=await db.from("users").select("*").eq("phone",p).maybeSingle();
   if(error)return m(error.message,"#fdd");
@@ -207,16 +219,37 @@ function home(){
 }
 
 async function addPkg(){
-  let ms=+document.getElementById("pmin").value||10;
-  let res=await db.from("packages").insert([{
-    agent_id:u.id,
-    name:document.getElementById("pn").value,
-    price_customer:+document.getElementById("pc").value,
-    price_seller:+document.getElementById("ps").value,
-    min_stock:ms
-  }]);
-  if(res.error)return m(res.error.message,"#fdd");
-  m("تمت إضافة الباقة","#dfd");loadA();
+  const btn=document.getElementById("btnAddPkg");
+  let name=document.getElementById("pn").value.trim();
+  let pc=numVal("pc");
+  let ps=numVal("ps");
+  let ms=numVal("pmin")||10;
+
+  if(!name){ return m("اكتب اسم الباقة أولاً","#fdd"); }
+  if(!pc || pc<=0){ return m("سعر الزبون يجب أن يكون رقماً أكبر من صفر","#fdd"); }
+  if(!ps || ps<=0){ return m("سعر البقالة يجب أن يكون رقماً أكبر من صفر","#fdd"); }
+
+  btn.disabled=true; btn.textContent="جاري الحفظ...";
+  try{
+    let res=await db.from("packages").insert([{
+      agent_id:u.id,
+      name:name,
+      price_customer:pc,
+      price_seller:ps,
+      min_stock:ms,
+      is_active:true
+    }]);
+    if(res.error) return m(res.error.message,"#fdd");
+    m("تمت إضافة الباقة ✅","#dfd");
+    document.getElementById("pn").value="";
+    document.getElementById("pc").value="";
+    document.getElementById("ps").value="";
+    await loadA();
+  }catch(err){
+    m("خطأ غير متوقع: "+(err.message||err),"#fdd");
+  }finally{
+    btn.disabled=false; btn.textContent="حفظ الباقة";
+  }
 }
 
 async function loadA(){
@@ -348,13 +381,66 @@ async function resetPromo(){
   m("تم تصفير بيانات العرض 🔄","#dfd");
 }
 
+// ====== استخراج الأكواد من النصوص والملفات ======
+function extractCodesFromText(txt){
+  txt=toEnDigits(txt).replace(/\r/g,"\n");
+  let tokens=txt.split(/[\n,;\t ]+/).map(s=>s.trim()).filter(Boolean);
+  let seen=new Set(); let out=[];
+  for(let t of tokens){
+    t=t.replace(/^[-•*:]+|[:.,]+$/g,"");
+    if(t.length<3 || t.length>80) continue;
+    if(/^(الرقم|الكود|كود|كرت|بطاقة|المدة|السعر|التاريخ|صافي|نت|net|card|code|price|date)$/i.test(t)) continue;
+    if(/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(t)) continue;
+    if(!/[A-Za-z0-9]/.test(t)) continue;
+    if(!seen.has(t)){ seen.add(t); out.push(t); }
+  }
+  return out;
+}
+
+async function handleCardFile(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  try{
+    let text="";
+    if(file.type==="application/pdf" || file.name.toLowerCase().endsWith(".pdf")){
+      if(!window.pdfjsLib) return m("مكتبة PDF لم تُحمّل بعد، حدّث الصفحة وحاول مرة أخرى","#fdd");
+      const buf=await file.arrayBuffer();
+      const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+      let parts=[];
+      for(let i=1;i<=pdf.numPages;i++){
+        const page=await pdf.getPage(i);
+        const content=await page.getTextContent();
+        const strings=content.items.map(it=>it.str||"");
+        parts.push(strings.join("\n"));
+      }
+      text=parts.join("\n");
+    }else{
+      text=await file.text();
+    }
+    let codes=extractCodesFromText(text);
+    if(!codes.length) return m("لم يتم العثور على أكواد صالحة داخل الملف","#fdd");
+    document.getElementById("codes").value=codes.join("\n");
+    m("تم استخراج "+codes.length+" كود. راجعها ثم اضغط رفع كروت","#dfd");
+  }catch(err){
+    m("فشل قراءة الملف: "+(err.message||err),"#fdd");
+  }finally{
+    e.target.value="";
+  }
+}
+
 async function upCards(){
-  let arr=document.getElementById("codes").value.split("\n").map(x=>x.trim()).filter(Boolean).map(c=>({package_id:document.getElementById("up").value,agent_id:u.id,code:c}));
-  if(!arr.length)return;
-  let res=await db.from("cards").insert(arr);
-  if(res.error)return m(res.error.message,"#fdd");
-  m("تم رفع "+arr.length+" كرت","#dfd");
-  document.getElementById("codes").value="";loadA();
+  let pkgId=document.getElementById("up").value;
+  let raw=document.getElementById("codes").value;
+  if(!pkgId) return m("اختر الباقة أولاً","#fdd");
+  let codes=extractCodesFromText(raw);
+  if(!codes.length) return m("أدخل أكواداً صالحة للرفع","#fdd");
+  let rows=codes.map(code=>({package_id:pkgId, agent_id:u.id, code:code, status:"available"}));
+  let res=await db.from("cards").upsert(rows,{onConflict:"code",ignoreDuplicates:true}).select();
+  if(res.error) return m(res.error.message,"#fdd");
+  let added=res.data?res.data.length:codes.length;
+  m("تم رفع "+added+" كود (تم تجاهل المكرر) ✅","#dfd");
+  document.getElementById("codes").value="";
+  loadA();
 }
 
 async function dep(sid,bal){
@@ -366,7 +452,7 @@ async function dep(sid,bal){
 
 // ====== البقالة ======
 async function join(){
-  let phone=document.getElementById("jphone").value.trim();
+  let phone=toEnDigits(document.getElementById("jphone").value.trim());
   if(!phone)return m("أدخل جوال الوكيل","#fdd");
   let {data:a}=await db.from("users").select("*").eq("phone",phone).eq("role","agent").maybeSingle();
   if(!a)return m("الوكيل غير موجود","#fdd");
@@ -399,7 +485,7 @@ async function sell(){
   let ag=document.getElementById("sa").value;
   let pkgId=document.getElementById("sp").value;
   let q=+document.getElementById("qty").value;
-  let cphone=document.getElementById("cphone").value.trim();
+  let cphone=toEnDigits(document.getElementById("cphone").value.trim());
   if(!ag||!pkgId||!q||!cphone)return m("أكمل بيانات البيع","#fdd");
 
   let {data:p}=await db.from("packages").select("*").eq("id",pkgId).single();
