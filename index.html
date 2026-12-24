@@ -474,13 +474,13 @@ async function savePkg(){
   try{
     if(editId){
       let {error}=await db.from("packages").update({
-        name, price_customer:pc, price_seller:ps, min_stock:ms, hidden_sellers:tempHiddenSellers
+        name, price_customer:pc, price_seller:ps, min_stock:ms,
       }).eq("id",editId);
       if(error) throw error;
       toast("تم تعديل الباقة ✅","#dfd");
     }else{
       let {error}=await db.from("packages").insert([{
-        agent_id:u.id, name, price_customer:pc, price_seller:ps, min_stock:ms, is_active:true, hidden_sellers:tempHiddenSellers
+        agent_id:u.id, name, price_customer:pc, price_seller:ps, min_stock:ms, is_active:true, 
       }]);
       if(error) throw error;
       toast("تمت إضافة الباقة ✅","#dfd");
