@@ -13,13 +13,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 *{box-sizing:border-box;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#eef4fb;margin:0;padding-bottom:84px;color:#16202a;min-height:100vh}
-.topbar{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:18px;font-weight:800;box-shadow:0 4px 12px rgba(13,127,214,.25)}
-.topbar .ico{background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px;cursor:pointer}
+.topbar{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:12px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:17px;font-weight:800;box-shadow:0 4px 12px rgba(13,127,214,.25);gap:4px}
+.topbar .ico{background:rgba(255,255,255,.18);padding:6px 9px;border-radius:10px;cursor:pointer;font-size:15px;white-space:nowrap}
 .topbar .ttl{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrap{padding:12px;max-width:560px;margin:auto}
 .card{background:#fff;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 6px 18px rgba(13,45,90,.07)}
 .card-b{border:1.5px solid #d7e2ee;border-radius:16px;padding:13px;margin-bottom:12px;background:#fff}
 .section{font-weight:800;font-size:14px;margin:10px 4px 6px;color:#0b5cab}
+.profile-bar{background:#fff;margin:10px 12px 0;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.05);border:1px solid #e3eaf2}
+.profile-bar .pname{font-weight:900;font-size:15px}
+.profile-bar .pmeta{font-size:12px;color:#6b7785}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:12px;border:1.5px solid #dfe8f1;font-size:15px;background:#f7fafd;color:#16202a;outline:none}
 input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 .field{display:flex;align-items:center;gap:6px;background:#f7fafd;border:1.5px solid #dfe8f1;border-radius:12px;padding:2px 10px;margin:6px 0}
@@ -100,12 +103,20 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 .modal h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900}
 #toast{position:fixed;top:10px;left:10px;right:10px;z-index:9999;padding:10px;border-radius:11px;display:none;font-weight:800;text-align:center;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #offBar{position:fixed;bottom:84px;left:10px;right:10px;z-index:150;background:#2b3440;color:#ffe082;padding:9px;border-radius:12px;font-size:12px;font-weight:800;text-align:center;display:none}
-@media print{.topbar,.nav,.fab,.no-print,#offBar,#toast{display:none!important}body{background:#fff;padding:0}}
+#receiptArea{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.nav,.fab,.no-print,#offBar,#toast,.modal-bg{display:none!important}
+  body.printing-receipt *{visibility:hidden!important}
+  body.printing-receipt #receiptArea,body.printing-receipt #receiptArea *{visibility:visible!important}
+  body.printing-receipt #receiptArea{display:block!important;position:absolute;top:0;left:0;background:#fff}
+}
 </style>
 </head>
 <body>
 <div id="offBar">📴 لا يوجد اتصال — يمكنك التصفح فقط، والبيع والإجراءات تتطلب اتصالاً</div>
 <div id="toast"></div>
+<div id="receiptArea"></div>
 
 <!-- تسجيل الدخول -->
 <div id="loginScreen" class="screen" style="display:block">
@@ -140,7 +151,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
       <div class="field"><span class="lead">👤</span><input id="regName" placeholder="الاسم الكامل أو اسم المحل"></div>
       <label class="lbl">رقم الهاتف</label>
       <div class="field"><span class="lead">🇾🇪 +967</span><input id="regPhone" type="tel" inputmode="numeric" placeholder="7XXXXXXXX" maxlength="12"></div>
-      <label class="lbl">المدينة *</label>
+      <label class="lbl">المدينة / المحافظة *</label>
       <select id="regCity"><option value="">اختر مدينتك</option></select>
       <label class="lbl">العنوان</label>
       <div class="field"><span class="lead">🏠</span><input id="regAddress" placeholder="الحي / الشارع / أقرب معلم"></div>
@@ -168,7 +179,14 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 
 <!-- لوحة المالك -->
 <div id="ownerScreen" class="screen">
-  <div class="topbar"><div class="ico" onclick="logout()">🚪</div><div class="ttl" id="ownerTtl">لوحة الإدارة</div><div class="ico" onclick="loadOwner()">🔄</div></div>
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="ownerTtl">لوحة الإدارة</div>
+    <div class="ico" onclick="openSettings('owner')">⚙️</div>
+    <div class="ico" onclick="toggleViewMode()" title="واجهة الوكيل">🔁</div>
+    <div class="ico" onclick="loadOwner()">🔄</div>
+  </div>
+  <div id="ownerBar" class="profile-bar"></div>
   <div class="wrap">
     <div id="ownerStats" class="stats"></div>
     <div id="oTab-agents">
@@ -190,7 +208,14 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 
 <!-- واجهة الوكيل -->
 <div id="agentScreen" class="screen">
-  <div class="topbar"><div class="ico" onclick="logout()">🚪</div><div class="ttl" id="aTtl">الباقات والكرت</div><div class="ico" onclick="syncNow()">🔄</div></div>
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="aTtl">الباقات والكرت</div>
+    <div class="ico" onclick="openSettings('agent')">⚙️</div>
+    <div class="ico" id="agSwitch" style="display:none" onclick="toggleViewMode()" title="رجوع للإدارة">🔁</div>
+    <div class="ico" onclick="syncNow()">🔄</div>
+  </div>
+  <div id="agentBar" class="profile-bar"></div>
   <div id="aTab-packages">
     <div id="alertBar" style="background:#ffebee;color:#b71c1c;padding:9px 12px;font-size:12.5px;font-weight:800;display:none"></div>
     <div style="background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:13px;text-align:center;font-weight:800;font-size:17px;cursor:pointer;margin:11px;border-radius:14px" onclick="openPromo()">🎁 العروض والمميزات ←</div>
@@ -219,7 +244,13 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 
 <!-- واجهة نقطة البيع -->
 <div id="sellerScreen" class="screen">
-  <div class="topbar"><div class="ico" onclick="logout()">🚪</div><div class="ttl" id="sTtl">الوكلاء والأرصدة</div><div class="ico" onclick="syncNow()">🔄</div></div>
+  <div class="topbar">
+    <div class="ico" onclick="logout()">🚪</div>
+    <div class="ttl" id="sTtl">الوكلاء والأرصدة</div>
+    <div class="ico" onclick="openSettings('seller')">⚙️</div>
+    <div class="ico" onclick="syncNow()">🔄</div>
+  </div>
+  <div id="sellerBar" class="profile-bar"></div>
   <div id="sTab-agents" class="wrap">
     <h2 style="font-size:19px;font-weight:900;margin:4px 0 10px">👥 الوكلاء والأرصدة</h2>
     <div id="sWallets"></div>
@@ -262,7 +293,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- النوافذ المنبثقة -->
+<!-- النوافذ -->
 <div id="pkgModal" class="modal-bg"><div class="modal">
   <h3 id="pkgMTitle">➕ باقة جديدة</h3>
   <input type="hidden" id="ePkgId">
@@ -329,20 +360,36 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   <button class="btn gr" onclick="closeM('editUserModal')">إلغاء</button>
 </div></div>
 
+<!-- إعدادات الحساب والطابعة -->
+<div id="settingsModal" class="modal-bg"><div class="modal">
+  <h3>⚙️ إعدادات الحساب والطابعة</h3>
+  <div class="sub" id="setNote"></div>
+  <label class="lbl">الاسم</label><input id="setName" disabled>
+  <label class="lbl">رقم الهاتف</label><input id="setPhone" type="tel" inputmode="numeric">
+  <label class="lbl">كلمة المرور الجديدة (اتركها فارغة لعدم التغيير)</label>
+  <input id="setPin" type="password" placeholder="••••">
+  <hr style="margin:12px 0;border:none;border-top:1px solid #e3eaf2">
+  <h4 style="margin:0 0 4px">🖨 الطابعة الحرارية</h4>
+  <div class="sub">تستخدم الطباعة عبر نظام الهاتف (يمكن اختيار الطابعة البلوتوث/الحرارية من نافذة الطباعة).</div>
+  <label class="lbl">عرض الورق</label>
+  <select id="prWidth"><option value="58">58mm</option><option value="80">80mm</option></select>
+  <label class="lbl">اسم الطابعة (للتوضيح)</label><input id="prName" placeholder="مثال: Xprinter 58">
+  <label class="lbl">عنوان الإيصال</label><input id="prHeader" placeholder="صافي نت">
+  <label class="lbl">نص أسفل الإيصال</label><input id="prFooter" placeholder="شكراً لتعاملكم معنا">
+  <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800"><input type="checkbox" id="prAuto" style="width:20px;height:20px;margin:0"> طباعة الإيصال تلقائياً بعد البيع</label>
+  <button class="btn g" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+  <button class="btn ol" onclick="testPrint()">🖨 اختبار الطباعة</button>
+  <button class="btn gr" onclick="closeM('settingsModal')">إلغاء</button>
+</div></div>
+
 <script>
 let db=null;
-function initDB(){
-  if(window.supabase && !db){
-    db=supabase.createClient("https://ytjlbtsxdgqektklvbbp.supabase.co","sb_publishable_ulBLY5U99rnrtffoiQdlfw_4gp6CVYd");
-  }
-  return db;
-}
-window.addEventListener('error',e=>{
-  const t=document.getElementById('toast');
-  if(t && e.message){t.style.display='block';t.style.background='#ffcdd2';t.style.color='#7f1d1d';t.textContent='خطأ: '+e.message;}
-});
+function initDB(){ if(window.supabase && !db){ db=supabase.createClient("https://ytjlbtsxdgqektklvbbp.supabase.co","sb_publishable_ulBLY5U99rnrtffoiQdlfw_4gp6CVYd"); } return db; }
+window.addEventListener('error',e=>{ const t=document.getElementById('toast'); if(t && e.message){ t.style.display='block'; t.style.background='#ffcdd2'; t.style.color='#7f1d1d'; t.textContent='خطأ: '+e.message; } });
 
 let u=null; try{ u=JSON.parse(localStorage.getItem('sn')||'null'); }catch(e){ localStorage.removeItem('sn'); }
+let viewMode=localStorage.getItem('sn_vm')||'owner';
+
 const CITIES=['صنعاء','عدن','تعز','الحديدة','حضرموت','إب','ذمار','مأرب','حجة','صعدة','عمران','المحويت','ريمة','البيضاء','لحج','أبين','الضالع','شبوة','المهرة','الجوف','سقطرى'];
 const F=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toEn=s=>String(s||'').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
@@ -356,8 +403,103 @@ function closeM(id){document.getElementById(id).style.display='none';}
 function togglePass(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'👁️':'🙈';}
 function show(id){['loginScreen','registerScreen','pendingScreen','ownerScreen','agentScreen','sellerScreen'].forEach(s=>document.getElementById(s).style.display=(s===id?'block':'none'));window.scrollTo(0,0);}
 function online(){if(!navigator.onLine){toast('📴 هذا الإجراء يتطلب اتصالاً بالإنترنت','#c62828');return false;}return true;}
-function updOff(){const b=document.getElementById('offBar');if(b)b.style.display=navigator.onLine?'none':'block';const n=document.getElementById('offNote');if(n)n.style.display=navigator.onLine?'none':'block';updSellBtn();}
 function saveU(){localStorage.setItem('sn',JSON.stringify(u));}
+
+/* البحث الموحد */
+function textMatch(obj,q,keys){
+  if(!q) return true;
+  const qq=String(q).trim().toLowerCase();
+  if(!qq) return true;
+  const hay=keys.map(k=>obj?.[k]).filter(Boolean).join(' ').toLowerCase();
+  const digits=toEn(qq).replace(/\D/g,'');
+  const phone=toEn(obj?.phone||'').replace(/\D/g,'');
+  return hay.includes(qq) || (digits.length>=3 && phone.includes(digits));
+}
+function agentMatches(a,q){return textMatch(a,q,['name','shop_name','phone','city','governorate','area','address']);}
+function sellerMatches(x,q){return textMatch(x?.seller||{},q,['name','shop_name','phone','city','governorate','area','address']);}
+
+/* الطابعة */
+let printer={width:58,name:'',header:'صافي نت',footer:'شكراً لتعاملكم معنا',auto:false};
+try{ printer=Object.assign(printer, JSON.parse(localStorage.getItem('sn_printer')||'{}')); }catch(e){}
+function loadPrinterUI(){
+  document.getElementById('prWidth').value=String(printer.width||58);
+  document.getElementById('prName').value=printer.name||'';
+  document.getElementById('prHeader').value=printer.header||'';
+  document.getElementById('prFooter').value=printer.footer||'';
+  document.getElementById('prAuto').checked=!!printer.auto;
+}
+function savePrinterUI(){
+  printer.width=Number(document.getElementById('prWidth').value)||58;
+  printer.name=document.getElementById('prName').value.trim();
+  printer.header=document.getElementById('prHeader').value.trim();
+  printer.footer=document.getElementById('prFooter').value.trim();
+  printer.auto=document.getElementById('prAuto').checked;
+  localStorage.setItem('sn_printer',JSON.stringify(printer));
+}
+function printReceipt(lines){
+  const w=(printer.width==80?'80mm':'58mm');
+  const area=document.getElementById('receiptArea');
+  area.style.width=w;
+  area.innerHTML=`<div style="font-family:Cairo,sans-serif;width:${w};padding:4px;text-align:center;font-size:12px;color:#000">
+    <div style="font-size:15px;font-weight:900">${F(printer.header||'صافي نت')}</div>
+    <div style="border-top:1px dashed #000;margin:4px 0"></div>
+    ${lines.map(l=>`<div>${l}</div>`).join('')}
+    <div style="border-top:1px dashed #000;margin:4px 0"></div>
+    <div>${F(printer.footer||'')}</div>
+    <div style="font-size:10px;margin-top:4px">${new Date().toLocaleString('ar')}</div>
+  </div>`;
+  area.style.display='block';
+  document.body.classList.add('printing-receipt');
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ document.body.classList.remove('printing-receipt'); area.style.display='none'; },800); },50);
+}
+function testPrint(){ printReceipt(['<b>إيصال تجريبي</b>','الباقة: كرت 500','الكمية: 1','الإجمالي: 500 ريال','جوال الزبون: 770000000','كود الكرت: TEST-001']); }
+
+/* الإعدادات */
+let settingsMode='agent';
+function openSettings(mode){
+  settingsMode=mode;
+  const note=document.getElementById('setNote');
+  note.textContent = mode==='owner'?'إعدادات حساب المالك (الإدارة)':'إعدادات الحساب والطابعة';
+  document.getElementById('setName').value=u.name||'';
+  document.getElementById('setPhone').value=u.phone||'';
+  document.getElementById('setPin').value='';
+  loadPrinterUI();
+  openM('settingsModal');
+}
+async function saveSettings(){
+  if(!online())return;
+  const phone=normPhone(document.getElementById('setPhone').value);
+  const pin=document.getElementById('setPin').value.trim();
+  if(phone.length<9)return toast('رقم الهاتف غير صحيح','#c62828');
+  if(pin && pin.length<4)return toast('كلمة المرور 4 أحرف على الأقل','#c62828');
+  const patch={phone};
+  if(pin) patch.pin=pin;
+  const {error}=await db.from('users').update(patch).eq('id',u.id);
+  if(error){
+    if(String(error.message).toLowerCase().includes('duplicate')) return toast('رقم الهاتف مستخدم مسبقاً','#c62828');
+    return toast('خطأ: '+error.message,'#c62828');
+  }
+  u.phone=phone; if(pin) u.pin=pin; saveU();
+  savePrinterUI();
+  updateProfileBars();
+  closeM('settingsModal');
+  toast('تم حفظ الإعدادات ✅','#2e7d32');
+}
+
+function updateProfileBars(){
+  const ownerBar=document.getElementById('ownerBar');
+  if(ownerBar && u && u.role==='owner'){
+    ownerBar.innerHTML=`<div><div class="pname">👑 ${F(u.name||'إدارة صافي نت')}</div><div class="pmeta">مالك التطبيق • ${F(u.phone||'')}</div></div><button class="mini pri" onclick="openSettings('owner')">⚙️ إعدادات</button>`;
+  }
+  const ab=document.getElementById('agentBar');
+  if(ab && u && isAgentView()){
+    ab.innerHTML=`<div><div class="pname">👤 ${F(u.name||'وكيل')}</div><div class="pmeta">وكيل • ${F(u.phone||'')} ${u.city?' • '+F(u.city):''}</div></div><button class="mini pri" onclick="openSettings('agent')">⚙️ إعدادات</button>`;
+  }
+  const sb=document.getElementById('sellerBar');
+  if(sb && u && u.role==='seller'){
+    sb.innerHTML=`<div><div class="pname">🏪 ${F(u.shop_name||u.name||'نقطة بيع')}</div><div class="pmeta">نقطة بيع • ${F(u.phone||'')} ${u.city?' • '+F(u.city):''}</div></div><button class="mini pri" onclick="openSettings('seller')">⚙️ إعدادات</button>`;
+  }
+}
 
 let regRole='agent';
 function setRole(r){regRole=r;document.getElementById('rAgent').className=r==='agent'?'on':'';document.getElementById('rSeller').className=r==='seller'?'on':'';document.getElementById('regNote').textContent=r==='agent'?'حساب الوكيل يحتاج موافقة إدارة التطبيق.':'حساب نقطة البيع يُفعّل فوراً بدون موافقة.';}
@@ -413,6 +555,14 @@ async function refreshPending(){
 }
 function logout(){localStorage.removeItem('sn');u=null;show('loginScreen');}
 
+function isAgentView(){return !!u && (u.role==='agent' || (u.role==='owner' && viewMode==='agent'));}
+function toggleViewMode(){
+  if(!u || u.role!=='owner') return;
+  viewMode = (viewMode==='agent') ? 'owner' : 'agent';
+  localStorage.setItem('sn_vm', viewMode);
+  home();
+}
+
 async function initApp(){
   initDB(); populateCities(); setRole('agent'); updOff();
   if(!u){show('loginScreen');return;}
@@ -429,21 +579,31 @@ async function initApp(){
 
 function home(){
   updOff();
-  if(u.role==='owner'){show('ownerScreen');ownerTab('agents');if(navigator.onLine)loadOwner();}
-  else if(u.role==='agent'){show('agentScreen');agentTab('packages');if(navigator.onLine)loadAgent();else loadAgentOff();}
-  else{show('sellerScreen');sellerTab('agents');if(navigator.onLine)loadSeller();else loadSellerOff();}
+  const sw=document.getElementById('agSwitch');
+  if(sw) sw.style.display=(u && u.role==='owner')?'inline-block':'none';
+  if(u.role==='owner' && viewMode!=='agent'){
+    show('ownerScreen'); ownerTab('agents'); updateProfileBars();
+    if(navigator.onLine) loadOwner();
+  } else if(isAgentView()){
+    show('agentScreen'); agentTab('packages'); updateProfileBars();
+    const cn=document.getElementById('aCommName'); if(cn) cn.textContent=u.name;
+    if(navigator.onLine) loadAgent(); else loadAgentOff();
+  } else {
+    show('sellerScreen'); sellerTab('agents'); updateProfileBars();
+    if(navigator.onLine) loadSeller(); else loadSellerOff();
+  }
 }
 function syncNow(){
   if(!navigator.onLine)return toast('لا يوجد اتصال','#c62828');
   if(!u)return;
-  if(u.role==='owner')loadOwner();
-  else if(u.role==='agent'){loadAgent();if(stmtSid&&document.getElementById('aTab-stmt').style.display==='block')renderStmt(stmtSid);}
+  if(u.role==='owner' && viewMode!=='agent') loadOwner();
+  else if(isAgentView()){ loadAgent(); if(stmtSid&&document.getElementById('aTab-stmt').style.display==='block') renderStmt(stmtSid); }
   else loadSeller();
 }
 window.addEventListener('offline',()=>{updOff();toast('📴 انقطع الاتصال','#c62828');});
 window.addEventListener('online',()=>{updOff();toast('🌐 عاد الاتصال','#2e7d32');if(u)syncNow();});
 
-// ========== المالك ==========
+/* المالك */
 let oAgents=[],oSellers=[],oData={};
 function ownerTab(t){
   ['agents','sellers','reports'].forEach(x=>{document.getElementById('oTab-'+x).style.display=x===t?'block':'none';document.getElementById('on-'+x).className='nav-i'+(x===t?' on':'');});
@@ -474,11 +634,12 @@ async function loadOwner(){
     <div class="line"><span>قيمة المبيعات</span><b>${oData.salesAmt} ريال</b></div>
     <div class="line"><span>الإيداعات</span><b>${oData.dep} ريال</b></div>
     <div class="line"><span>المديونيات</span><b style="color:#c62828">${oData.debt} ريال</b></div>`;
+  updateProfileBars();
 }
 const stBadge=s=>s==='pending'?'<span class="bdg bpen">قيد المراجعة</span>':s==='suspended'?'<span class="bdg br">موقوف</span>':s==='rejected'?'<span class="bdg br">مرفوض</span>':'<span class="bdg bon">نشط</span>';
 function renderOwnerAgents(){
   const q=(document.getElementById('oSearchA').value||'').toLowerCase();
-  const list=oAgents.filter(a=>!q||[a.name,a.phone,a.city].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const list=oAgents.filter(a=>agentMatches(a,q));
   const box=document.getElementById('oAgentsList');
   if(!list.length){box.innerHTML='<div class="card"><div class="sub" style="text-align:center">لا نتائج</div></div>';return;}
   box.innerHTML=list.map(a=>{
@@ -492,7 +653,7 @@ function renderOwnerAgents(){
 }
 function renderOwnerSellers(){
   const q=(document.getElementById('oSearchS').value||'').toLowerCase();
-  const list=oSellers.filter(a=>!q||[a.name,a.phone,a.city].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const list=oSellers.filter(a=>agentMatches(a,q));
   const box=document.getElementById('oSellersList');
   if(!list.length){box.innerHTML='<div class="card"><div class="sub" style="text-align:center">لا نتائج</div></div>';return;}
   box.innerHTML=list.map(a=>`<div class="sp"><div class="sp-top"><div><b>${F(a.name)}</b><div class="sub" style="direction:ltr;text-align:right">📱 ${F(a.phone)}</div><div class="sub">${a.city?'📍 '+F(a.city):''}</div></div>${stBadge(a.status)}</div>
@@ -515,7 +676,7 @@ async function saveEditUser(){
 }
 async function delUser(id,name){if(!online())return;if(!confirm('حذف الحساب "'+name+'" نهائياً؟'))return;const {error}=await db.rpc('delete_user_cascade',{p_user_id:id});if(error)return toast(error.message,'#c62828');toast('تم الحذف 🗑','#2e7d32');loadOwner();}
 
-// ========== الوكيل ==========
+/* الوكيل */
 let aPkgs=[],aSellers=[],aPromo={accum_active:false,required_count:20,excluded_packages:[]},aReqs=[],tmpEx=[],tmpHid=[],stmtSid=null,sFrom=null,sTo=null;
 function agentTab(t){
   ['packages','sellers','stmt','reports','comm'].forEach(x=>{const e=document.getElementById('aTab-'+x);if(e)e.style.display=x===t?'block':'none';});
@@ -529,10 +690,10 @@ function loadAgentOff(){
   let d=null;try{d=JSON.parse(localStorage.getItem('sn_ac_'+u.id)||'null');}catch(e){}
   if(!d)return document.getElementById('pkgsList').innerHTML='<div class="card"><div class="sub" style="text-align:center">📴 لا توجد بيانات محفوظة</div></div>';
   aPkgs=d.p||[];aSellers=d.s||[];aPromo=d.pr||aPromo;aReqs=d.r||[];tmpEx=(aPromo.excluded_packages||[]).map(String);
-  renderPkgs();renderReqs();renderAgentSellers();
+  renderPkgs();renderReqs();renderAgentSellers();updateProfileBars();
 }
 async function loadAgent(){
-  if(!u||u.role!=='agent')return;
+  if(!isAgentView())return;
   if(!online())return loadAgentOff();
   const [p,w,pr,jr]=await Promise.all([
     db.from('packages').select('*').eq('agent_id',u.id).order('created_at',{ascending:false}),
@@ -550,7 +711,7 @@ async function loadAgent(){
     const av=count||0;
     out.push({...x,_av:av,_low:av<=(x.min_stock||10)});
   }
-  aPkgs=out;renderPkgs();renderReqs();renderAgentSellers();cacheA();renderPromo();
+  aPkgs=out;renderPkgs();renderReqs();renderAgentSellers();cacheA();renderPromo();updateProfileBars();
 }
 function renderPkgs(){
   const box=document.getElementById('pkgsList');box.innerHTML='';let low=[];
@@ -589,7 +750,7 @@ async function rejReq(id){if(!online())return;await db.from('join_requests').upd
 
 function renderAgentSellers(){
   const q=(document.getElementById('aSearchS')?.value||'').toLowerCase();
-  const list=aSellers.filter(x=>{const s=x.seller||{};return !q||[s.name,s.phone,s.city,s.area,s.shop_name].filter(Boolean).join(' ').toLowerCase().includes(q);});
+  const list=aSellers.filter(x=>sellerMatches(x,q));
   const box=document.getElementById('aSellersList');box.innerHTML='';
   if(!list.length){box.innerHTML='<div class="card"><div class="sub" style="text-align:center">لا توجد نتائج</div></div>';return;}
   for(const x of list){
@@ -685,7 +846,7 @@ async function renderStmt(sid){
 async function payDebt(sid){if(!online())return;const v=Number(toEn(prompt('مبلغ التسديد (ريال):','1000')||''));if(!v||v<=0)return;const {data,error}=await db.rpc('settle_wallet_atomic',{p_seller_id:sid,p_agent_id:u.id,p_amount:v,p_action:'settle_debt'});if(error||!data||data.success===false)return toast('خطأ','#c62828');toast('تم التسديد ✅','#2e7d32');await loadAgent();renderStmt(sid);}
 async function loadAgentReports(){const {data}=await db.from('sales').select('*').eq('agent_id',u.id);const l=data||[];document.getElementById('aReports').innerHTML=`<div class="line"><span>عمليات البيع</span><b>${l.length}</b></div><div class="line"><span>قيمة المبيعات</span><b>${l.reduce((z,x)=>z+Number(x.total_amount||0),0)} ريال</b></div><div class="line"><span>الباقات</span><b>${aPkgs.length}</b></div>`;}
 
-// ========== نقطة البيع ==========
+/* نقطة البيع */
 let sWallets=[],sAllAgents=[],sMyReqs=[],sPkgs=[],sPkgCache={},sSelPkg=null,isSelling=false;
 function sellerTab(t){
   ['agents','sell','wallet','reports'].forEach(x=>{const e=document.getElementById('sTab-'+x);if(e)e.style.display=x===t?'block':'none';document.getElementById('sn-'+x).className='nav-i'+(x===t?' on':'');});
@@ -697,7 +858,7 @@ function loadSellerOff(){
   let d=null;try{d=JSON.parse(localStorage.getItem('sn_sc_'+u.id)||'null');}catch(e){}
   if(!d)return document.getElementById('sWallets').innerHTML='<div class="card"><div class="sub" style="text-align:center">📴 لا توجد بيانات محفوظة</div></div>';
   sWallets=d.w||[];sAllAgents=d.a||[];sMyReqs=d.r||[];sPkgCache=d.p||{};
-  renderSWallets();renderJoinSearch();renderMyReqs();onAgentSel();
+  renderSWallets();renderJoinSearch();renderMyReqs();onAgentSel();updateProfileBars();
 }
 async function loadSeller(){
   if(!u||u.role!=='seller')return;
@@ -709,7 +870,7 @@ async function loadSeller(){
     db.from('join_requests').select('*,agent:agent_id(name,phone,city)').eq('seller_id',u.id).order('created_at',{ascending:false})
   ]);
   sWallets=w.data||[];sAllAgents=ag.data||[];sMyReqs=rq.data||[];
-  renderSWallets(prev);renderJoinSearch();renderMyReqs();await onAgentSel();cacheS();
+  renderSWallets(prev);renderJoinSearch();renderMyReqs();await onAgentSel();cacheS();updateProfileBars();
 }
 function renderSWallets(prev){
   const box=document.getElementById('sWallets'),sel=document.getElementById('sAgentSel');
@@ -727,7 +888,7 @@ function renderSWallets(prev){
 function sellWith(aid){sellerTab('sell');document.getElementById('sAgentSel').value=aid;onAgentSel();}
 function renderJoinSearch(){
   const q=(document.getElementById('sJoinSearch')?.value||'').toLowerCase();
-  const list=sAllAgents.filter(a=>!q||[a.name,a.phone,a.city].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const list=sAllAgents.filter(a=>agentMatches(a,q));
   const box=document.getElementById('joinResults');
   if(!list.length){box.innerHTML='<div class="sub">لا يوجد وكلاء</div>';return;}
   box.innerHTML=list.map(a=>{
@@ -784,6 +945,7 @@ async function sell(){
   const ag=document.getElementById('sAgentSel').value,pid=sSelPkg,q=Math.max(1,Number(document.getElementById('qty').value)||1),ph=normPhone(document.getElementById('cphone').value);
   if(!ag||!pid)return toast('اختر الوكيل والباقة','#c62828');
   if(ph.length<9)return toast('رقم الجوال غير صحيح','#c62828');
+  const pkgObj=sPkgs.find(x=>x.id===pid);
   isSelling=true;updSellBtn();
   try{
     const {data,error}=await db.rpc('execute_sale_atomic',{p_seller_id:u.id,p_agent_id:ag,p_package_id:pid,p_qty:q,p_customer_phone:ph});
@@ -793,6 +955,12 @@ async function sell(){
     if(data.instant_codes?.length)msg+='\n\n🎁 كرت إهداء فوري:\n'+data.instant_codes.join('\n');
     if(data.accum_codes?.length)msg+='\n\n🎁 كرت مجاني من العرض:\n'+data.accum_codes.join('\n');
     toast('تم البيع بنجاح ✅','#2e7d32');
+    if(printer.auto){
+      const lines=[`الباقة: ${F(pkgObj?.name||'')}`,`الكمية: ${q}`,`الإجمالي: ${data.total_cost||''} ريال`,`جوال الزبون: ${ph}`,`الأكواد: ${(data.paid_codes||[]).join(', ')}`];
+      if(data.instant_codes?.length) lines.push('🎁 هدية: '+data.instant_codes.join(', '));
+      if(data.accum_codes?.length) lines.push('🎁 مجاني: '+data.accum_codes.join(', '));
+      printReceipt(lines);
+    }
     window.open('https://wa.me/967'+ph+'?text='+encodeURIComponent(msg),'_blank');
     document.getElementById('cphone').value='';document.getElementById('qty').value='1';sSelPkg=null;
     await loadSeller();
