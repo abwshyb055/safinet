@@ -9,11 +9,11 @@
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#f0f4f8;margin:0;padding-bottom:80px;color:#1a1a1a}
-.topbar{background:#0d7fd6;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:20px;font-weight:bold}
-.topbar .icons{display:flex;gap:14px;align-items:center;font-size:20px;cursor:pointer}
+.topbar{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:20px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .icons{display:flex;gap:14px;align-items:center;font-size:20px;cursor:pointer;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:10px}
 .alert-bar{background:#ffebee;color:#b71c1c;padding:10px 14px;font-size:14px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffcdd2}
-.offer-banner{background:#0d7fd6;color:#fff;padding:14px;text-align:center;font-weight:bold;font-size:19px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px}
-.wrap{padding:12px;max-width:550px;margin:auto}
+.offer-banner{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:14px;text-align:center;font-weight:bold;font-size:19px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px}
+.wrap{padding:12px;max-width:560px;margin:auto}
 /* بطاقات الباقات للوكيل */
 .pkg-card{background:#fff;border:1.8px solid #1a1a1a;border-radius:18px;padding:14px;margin-bottom:16px}
 .pkg-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
@@ -33,17 +33,19 @@ body{background:#f0f4f8;margin:0;padding-bottom:80px;color:#1a1a1a}
 .act{background:none;border:none;font-size:15px;font-weight:bold;cursor:pointer;padding:6px;width:auto;margin:0;display:flex;align-items:center;gap:4px}
 .act-edit{color:#0d7fd6}.act-toggle-off{color:#ef6c00}.act-toggle-on{color:#2e7d32}.act-export{color:#0d7fd6}.act-del{color:#d32f2f}
 .fab{position:fixed;bottom:74px;left:14px;background:#cfe8ff;color:#0d47a1;border:none;border-radius:16px;padding:12px 18px;font-size:16px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer;z-index:90;width:auto;margin:0}
-.bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:6px 0;z-index:100}
+.bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:6px 0;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
 .bnav-item{flex:1;text-align:center;font-size:12px;color:#333;cursor:pointer;padding:4px 0;font-weight:bold}
 .bnav-item .ic{font-size:20px;display:block;margin-bottom:2px;padding:4px 14px;border-radius:20px}
 .bnav-item.active .ic{background:#e3f2fd;color:#0d7fd6}
 /* عناصر عامة */
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
-.card-dark{background:#fff;border:1.8px solid #1a1a1a;border-radius:18px;padding:14px;margin-bottom:14px}
+.card-dark{background:#fff;border:1.5px solid #d0d7de;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:15px;background:#f8f9fb}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .btn{background:#0d7fd6;color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:bold;cursor:pointer;width:100%;margin-top:6px}
-.btn.green{background:#2e7d32}.btn.red{background:#d32f2f}.btn.orange{background:#ef6c00}.btn.gray{background:#607d8b}
+.btn.green{background:#2e7d32}.btn.red{background:#d32f2f}.btn.orange{background:#f57c00}.btn.gray{background:#607d8b}
+.btn.outline{background:#fff;color:#0d7fd6;border:1.8px solid #0d7fd6}
+.btn.outline-dark{background:#fff;color:#1a1a1a;border:1.5px solid #1a1a1a}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .sub{color:#666;font-size:12px;line-height:1.5}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:12px}
@@ -59,7 +61,44 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 .pkg-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;background:#f8f9fa;padding:8px;border-radius:10px}
 .pkg-row select{width:55%;margin:0}
 .item{border-bottom:1px solid #eee;padding:8px 0;font-size:14px}.item:last-child{border:none}
-/* واجهة البقالة (نمط محفظة ون) */
+/* نقاط البيع (نمط الصورة الجديد) */
+.sp-card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.06);border:1px solid #e8eef5;cursor:pointer;transition:.2s}
+.sp-card:active{transform:scale(.99)}
+.sp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sp-name{font-size:18px;font-weight:800;color:#1a1a1a}
+.sp-phone{color:#444;font-size:14px;direction:ltr;display:inline-block;margin-top:2px}
+.sp-bal-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.sp-bal{font-size:18px;font-weight:900;color:#1b5e20}
+.sp-debt{font-size:13px;font-weight:bold;color:#c62828;background:#ffebee;padding:4px 10px;border-radius:8px;display:inline-block;margin-top:4px}
+.sp-actions{display:flex;gap:8px;margin-top:12px}
+.sp-actions button{flex:1;padding:10px;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;border:none}
+.btn-dep{background:#ef6c00;color:#fff}
+.btn-stmt{background:#e3f2fd;color:#1565c0}
+/* كشف الحساب */
+.stmt-banner{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;padding:14px;border-radius:0 0 16px 16px;display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:bold;margin:-12px -12px 14px -12px}
+.stmt-info-card{background:#fff;border:1.8px solid #1a1a1a;border-radius:18px;padding:16px;text-align:center;margin-bottom:14px}
+.stmt-badge{background:#e3f2fd;color:#1565c0;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:6px}
+.stmt-name{font-size:21px;font-weight:900}
+.stmt-phone{color:#555;font-size:15px;direction:ltr;margin:4px 0}
+.stmt-area{color:#777;font-size:14px}
+.debt-card{background:linear-gradient(135deg,#b71c1c,#d32f2f);color:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:14px;box-shadow:0 6px 16px rgba(211,47,47,.3)}
+.debt-card .lbl{font-size:14px;opacity:.9}
+.debt-card .val{font-size:32px;font-weight:900;margin:6px 0}
+.debt-card .subval{font-size:14px;opacity:.95}
+.date-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.date-row input{margin:0;background:#fff;text-align:center}
+.date-row .clr{background:none;border:none;font-size:20px;color:#555;width:auto;cursor:pointer}
+.stmt-btns{display:flex;gap:10px;margin-bottom:14px}
+.stmt-btns button{flex:1;padding:12px;border-radius:14px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-pay{background:#2e7d32;color:#fff;border:none}
+.btn-print{background:#fff;color:#1565c0;border:1.8px solid #1565c0}
+.stmt-summary{background:#fff;border:1.5px solid #d0d7de;border-radius:18px;padding:14px;margin-bottom:14px}
+.stmt-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-size:15px}
+.stmt-line:last-child{border-bottom:none}
+.stmt-line .k{color:#555;font-weight:bold}
+.stmt-line .v{font-weight:900;font-size:16px}
+details summary{cursor:pointer;color:#0d7fd6;font-weight:bold;font-size:13px;padding:4px 0}
+/* واجهة البقالة */
 .agent-banner{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center;box-shadow:0 4px 12px rgba(13,127,214,.25)}
 .agent-banner .name{font-size:22px;font-weight:800;margin:4px 0}
 .agent-banner .bal{font-size:17px;font-weight:bold;color:#d4f8e8;margin-top:6px}
@@ -80,13 +119,21 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 .qty-box input{text-align:center;border:none;margin:0;background:transparent;font-weight:bold;font-size:17px}
 .wallet-big{background:linear-gradient(135deg,#1565c0,#0d7fd6);color:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:14px}
 .wallet-big .amt{font-size:30px;font-weight:900;margin:6px 0}
+/* طباعة الكشف */
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.bottom-nav,.fab,.alert-bar,.stmt-banner,.date-row,.stmt-btns,.no-print{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  .stmt-summary,.stmt-info-card{border:1px solid #999;box-shadow:none}
+  .debt-card{background:#fff!important;color:#b71c1c!important;border:2px solid #b71c1c}
+}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="icons" onclick="out()">🚪</div>
-  <div id="topTitle">صافي نت</div>
+  <div id="topTitle">الباقات والكرت</div>
   <div class="icons" onclick="manualSync()">🔄</div>
 </div>
 
@@ -97,7 +144,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div id="login" class="wrap">
   <div class="card">
     <h3 style="text-align:center;margin-top:0">🌐 صافي نت</h3>
-    <div class="sub" style="text-align:center;margin-bottom:10px">يعمل على عدة أجهزة ومزامنة لحظية</div>
+    <div class="sub" style="text-align:center;margin-bottom:10px">نظام بيع الكروت والشبكات — يعمل على عدة أجهزة ومزامنة لحظية</div>
     <select id="role">
       <option value="agent">وكيل (صاحب شبكة)</option>
       <option value="seller">نقطة بيع (بقالة)</option>
@@ -112,18 +159,29 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
 <!-- ================= واجهة الوكيل ================= -->
 <div id="agentScreen" style="display:none">
+
+  <!-- تبويب الباقات -->
   <div id="tab-packages">
     <div class="offer-banner" onclick="openPromoModal()">🎁 العروض والمميزات <span>←</span></div>
     <div class="wrap" id="packagesList" style="padding-top:14px"></div>
   </div>
 
+  <!-- تبويب نقاط البيع -->
   <div id="tab-sellers" class="wrap" style="display:none">
-    <div class="card">
-      <h3 style="margin-top:0">🏪 نقاط البيع والأرصدة</h3>
-      <div id="sellersList"></div>
-    </div>
+    <div style="text-align:center;font-size:22px;font-weight:900;margin:6px 0 14px">نقاط البيع والأرصدة 🏪</div>
+    <div id="sellersList"></div>
   </div>
 
+  <!-- تبويب كشف الحساب (يظهر عند اختيار نقطة) -->
+  <div id="tab-statement" class="wrap" style="display:none">
+    <div class="stmt-banner">
+      <span id="stmtTitle">كشف حساب</span>
+      <span style="cursor:pointer" onclick="backToSellers()">→</span>
+    </div>
+    <div id="statementBody"></div>
+  </div>
+
+  <!-- تبويب التقارير -->
   <div id="tab-reports" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">📊 ملخص سريع</h3>
@@ -131,6 +189,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
+  <!-- تبويب العمولات -->
   <div id="tab-comm" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">% عمولات التطبيق</h3>
@@ -139,9 +198,9 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <button class="fab" onclick="openPkgModal()">+ باقة جديدة</button>
+  <button class="fab" id="fabNewPkg" onclick="openPkgModal()">+ باقة جديدة</button>
 
-  <div class="bottom-nav">
+  <div class="bottom-nav" id="agentBottomNav">
     <div class="bnav-item active" id="nav-packages" onclick="showTab('packages')"><span class="ic">📦</span>الباقات</div>
     <div class="bnav-item" id="nav-sellers" onclick="showTab('sellers')"><span class="ic">🏪</span>نقاط البيع</div>
     <div class="bnav-item" id="nav-reports" onclick="showTab('reports')"><span class="ic">📊</span>التقارير</div>
@@ -151,7 +210,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
 <!-- ================= واجهة البقالة ================= -->
 <div id="sellerScreen" style="display:none">
-  <!-- تبويب الوكلاء -->
   <div id="stab-agents" class="wrap">
     <h3 style="margin-top:0">👥 الوكلاء والأرصدة</h3>
     <div id="wList"></div>
@@ -162,7 +220,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <!-- تبويب بيع الكروت -->
   <div id="stab-sell" class="wrap" style="display:none">
     <div id="sellAgentHeader" class="agent-banner" style="display:none"></div>
     <select id="sa" onchange="onSelectAgentChange()" style="margin-bottom:10px"></select>
@@ -194,7 +251,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <!-- تبويب محفظتي -->
   <div id="stab-wallet" class="wrap" style="display:none">
     <div id="walletTotalBox" class="wallet-big"></div>
     <h3>تفاصيل الأرصدة حسب الوكيل</h3>
@@ -205,7 +261,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <!-- تبويب التقارير -->
   <div id="stab-reports" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">📊 تقرير مبيعاتي</h3>
@@ -320,13 +375,19 @@ let realtimeChannel = null;
 let syncTimer = null;
 let isSelling = false;
 
+// متغيرات كشف الحساب
+let activeStmtSellerId = null;
+let stmtFromDate = null;
+let stmtToDate = null;
+
 function toEnDigits(str){ return String(str).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))); }
 function numVal(id){ return Number(toEnDigits(document.getElementById(id).value).trim()); }
 function toast(t,c){let e=document.getElementById("toast");e.textContent=t;e.style.background=c;e.style.display="block";setTimeout(()=>e.style.display="none",4500)}
 function openModal(id){document.getElementById(id).style.display="flex"}
 function closeModal(id){document.getElementById(id).style.display="none"}
+function todayStr(){ let d=new Date(); return d.toISOString().slice(0,10); }
+function daysAgoStr(n){ let d=new Date(Date.now()-n*86400000); return d.toISOString().slice(0,10); }
 
-// التحقق من المستخدم وتحديث جلسته (يدعم عدة أجهزة طبيعي)
 async function verifySessionAndStart(){
   if(!u){ showLogin(); return; }
   try{
@@ -387,7 +448,6 @@ function home(){
   if(u.role==="agent"){
     document.getElementById("agentScreen").style.display="block";
     document.getElementById("sellerScreen").style.display="none";
-    document.getElementById("topTitle").textContent="الباقات والكرت";
     document.getElementById("agentNameComm").textContent=u.name;
     showTab('packages');
     loadA();
@@ -400,17 +460,17 @@ function home(){
   }
 }
 
-// مزامنة لحظية عبر Realtime + تحديث دوري خفيف
 function setupRealtime(){
   if(realtimeChannel){ db.removeChannel(realtimeChannel); realtimeChannel=null; }
   if(!u) return;
-  const chName = "sync_" + u.role + "_" + u.id;
+  const chName = "sync_" + u.role + "_" + u.id + "_" + Date.now();
   realtimeChannel = db.channel(chName)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, () => scheduleSync())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'packages' }, () => scheduleSync())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'seller_agent_wallets' }, () => scheduleSync())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, () => scheduleSync())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'promotions' }, () => scheduleSync())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => scheduleSync())
     .subscribe();
 }
 
@@ -434,8 +494,14 @@ function startAutoSync(){
 
 function manualSync(){
   if(!u) return;
-  if(u.role==="agent") loadA();
-  else loadS();
+  if(u.role==="agent"){
+    loadA();
+    if(document.getElementById("tab-statement").style.display==="block" && activeStmtSellerId){
+      renderStatement(activeStmtSellerId);
+    }
+  } else {
+    loadS();
+  }
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -444,11 +510,22 @@ document.addEventListener("visibilitychange", () => {
 
 // ================= واجهة الوكيل =================
 function showTab(tab){
-  ['packages','sellers','reports','comm'].forEach(t=>{
-    document.getElementById("tab-"+t).style.display = (t===tab?'block':'none');
-    document.getElementById("nav-"+t).className = "bnav-item"+(t===tab?" active":"");
+  ['packages','sellers','statement','reports','comm'].forEach(t=>{
+    let el=document.getElementById("tab-"+t);
+    if(el) el.style.display = (t===tab?'block':'none');
   });
+  ['packages','sellers','reports','comm'].forEach(t=>{
+    let nv=document.getElementById("nav-"+t);
+    if(nv) nv.className = "bnav-item"+(t===tab?" active":"");
+  });
+  document.getElementById("fabNewPkg").style.display = (tab==='packages'?'block':'none');
+  document.getElementById("topTitle").textContent =
+    tab==='packages'?'الباقات والكرت':
+    tab==='sellers'?'نقاط البيع والأرصدة':
+    tab==='statement'?'كشف الحساب':
+    tab==='reports'?'التقارير':'عمولات التطبيق';
   if(tab==='reports') loadReports();
+  if(tab==='sellers') loadSellersOnly();
 }
 
 async function loadA(){
@@ -456,7 +533,7 @@ async function loadA(){
   let {data:p}=await db.from("packages").select("*").eq("agent_id",u.id).order("created_at",{ascending:false});
   cachedPkgs = p||[];
 
-  let {data:w}=await db.from("seller_agent_wallets").select("*,seller:seller_id(name,phone)").eq("agent_id",u.id);
+  let {data:w}=await db.from("seller_agent_wallets").select("*,seller:seller_id(name,phone,shop_name,area)").eq("agent_id",u.id);
   cachedSellers = w||[];
 
   let {data:pr}=await db.from("promotions").select("*").eq("agent_id",u.id).maybeSingle();
@@ -516,21 +593,257 @@ async function loadA(){
     ab.innerHTML=`<span>⚠️ باقات وصلت الحد الأدنى للكروت: ${lowList.join(" , ")}</span><span onclick="this.parentElement.style.display='none'" style="cursor:pointer">✕</span>`;
   }else ab.style.display="none";
 
-  let sList=document.getElementById("sellersList");
-  sList.innerHTML="";
-  if(!cachedSellers.length) sList.innerHTML='<div class="sub">لا توجد نقاط بيع مرتبطة بعد</div>';
-  for(let x of cachedSellers){
-    sList.innerHTML+=`
-      <div class="item">
-        <b>${x.seller?.name||'بقالة'}</b> (${x.seller?.phone||''})<br>
-        الرصيد: <b>${x.balance} ريال</b>
-        <button class="btn orange" style="width:auto;padding:5px 10px;float:left;margin:0" onclick="dep('${x.seller_id}',${x.balance})">إيداع</button>
-        <div style="clear:both"></div>
-      </div>`;
-  }
   renderPromoModalContent();
+  renderSellersList();
 }
 
+// ================= قائمة نقاط البيع (تصميم مطابق للصورة) =================
+async function loadSellersOnly(){
+  if(!u || u.role!=="agent") return;
+  let {data:w}=await db.from("seller_agent_wallets").select("*,seller:seller_id(name,phone,shop_name,area)").eq("agent_id",u.id);
+  cachedSellers = w||[];
+  renderSellersList();
+}
+
+function renderSellersList(){
+  let sList=document.getElementById("sellersList");
+  sList.innerHTML="";
+  if(!cachedSellers.length){
+    sList.innerHTML='<div class="card"><div class="sub" style="text-align:center">لا توجد نقاط بيع مرتبطة بعد. اطلب من البقالة الانضمام برقم جوالك.</div></div>';
+    return;
+  }
+  for(let x of cachedSellers){
+    let name = x.seller?.name || 'نقطة بيع';
+    let phone = x.seller?.phone || '';
+    let area = x.seller?.area || x.seller?.shop_name || '';
+    let bal = Number(x.balance||0);
+    let debt = Number(x.debt||0);
+
+    sList.innerHTML += `
+      <div class="sp-card" onclick="openStatement('${x.seller_id}')">
+        <div class="sp-top">
+          <div>
+            <div class="sp-name">${name}</div>
+            <div class="sp-phone">(${phone})</div>
+            ${area?`<div class="sub">📍 ${area}</div>`:''}
+          </div>
+          <span class="stmt-badge" style="background:#e8f5e9;color:#2e7d32">نقطة البيع</span>
+        </div>
+        <div class="sp-bal-row">
+          <div>
+            <div style="font-size:13px;color:#666">الرصيد:</div>
+            <div class="sp-bal">${bal} ريال</div>
+            ${debt>0?`<div class="sp-debt">مديونية: ${debt} ريال</div>`:''}
+          </div>
+          <div class="sp-actions no-print" style="margin-top:0;min-width:150px" onclick="event.stopPropagation()">
+            <button class="btn-dep" onclick="quickAction('${x.seller_id}','deposit')">إيداع</button>
+            <button class="btn-stmt" onclick="openStatement('${x.seller_id}')">كشف</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+async function quickAction(sellerId, action){
+  let title = action==='deposit' ? 'مبلغ الإيداع (ريال):' : 'المبلغ (ريال):';
+  let v = Number(toEnDigits(prompt(title, "1000")||""));
+  if(!v || v<=0) return;
+
+  const {data,error} = await db.rpc("settle_wallet_atomic", {
+    p_seller_id: sellerId,
+    p_agent_id: u.id,
+    p_amount: v,
+    p_action: action
+  });
+
+  if(error || !data || data.success===false){
+    return toast("خطأ: "+((data&&data.error)||error?.message||"فشل"),"#fdd");
+  }
+  toast(action==='deposit'?"تم الإيداع بنجاح ✅":"تمت العملية بنجاح ✅","#dfd");
+  await loadSellersOnly();
+  if(activeStmtSellerId===sellerId && document.getElementById("tab-statement").style.display==="block"){
+    renderStatement(sellerId);
+  }
+}
+
+// ================= كشف حساب النقطة (مطابق للصورة ومحسّن) =================
+function openStatement(sellerId){
+  activeStmtSellerId = sellerId;
+  if(!stmtFromDate) stmtFromDate = daysAgoStr(30);
+  if(!stmtToDate) stmtToDate = todayStr();
+  showTab('statement');
+  renderStatement(sellerId);
+}
+
+function backToSellers(){
+  activeStmtSellerId = null;
+  showTab('sellers');
+}
+
+async function renderStatement(sellerId){
+  let body = document.getElementById("statementBody");
+  body.innerHTML = '<div class="card">جاري تحميل كشف الحساب...</div>';
+
+  // جلب المحفظة وبيانات البقالة
+  let {data:w} = await db.from("seller_agent_wallets")
+    .select("*,seller:seller_id(name,phone,shop_name,area)")
+    .eq("seller_id",sellerId).eq("agent_id",u.id).maybeSingle();
+
+  if(!w){
+    body.innerHTML = '<div class="card">لم يتم العثور على هذه النقطة</div>';
+    return;
+  }
+
+  let sellerName = w.seller?.name || 'نقطة بيع';
+  let sellerPhone = w.seller?.phone || '';
+  let sellerArea = w.seller?.area || w.seller?.shop_name || 'غير محدد';
+  let currentBalance = Number(w.balance||0);
+  let currentDebt = Number(w.debt||0);
+
+  document.getElementById("stmtTitle").textContent = "كشف حساب: " + sellerName;
+
+  let fromISO = stmtFromDate + "T00:00:00";
+  let toISO = stmtToDate + "T23:59:59";
+
+  // جلب المعاملات والمبيعات في الفترة
+  let {data:txs} = await db.from("transactions")
+    .select("*").eq("seller_id",sellerId).eq("agent_id",u.id)
+    .gte("created_at", fromISO).lte("created_at", toISO)
+    .order("created_at", {ascending:false});
+
+  let {data:sales} = await db.from("sales")
+    .select("*").eq("seller_id",sellerId).eq("agent_id",u.id)
+    .gte("created_at", fromISO).lte("created_at", toISO)
+    .order("created_at", {ascending:false});
+
+  let txList = txs||[];
+  let salesList = sales||[];
+
+  let totalDeposits = txList.filter(t=>t.type==='deposit').reduce((s,t)=>s+Number(t.amount||0),0);
+  let totalDebtPaid = txList.filter(t=>t.type==='debt_payment').reduce((s,t)=>s+Number(t.amount||0),0);
+  let totalDebtAdded = txList.filter(t=>t.type==='debt_add').reduce((s,t)=>s+Number(t.amount||0),0);
+  let totalSalesVal = salesList.reduce((s,x)=>s+Number(x.total_amount||0),0);
+
+  // حساب مديونية افتتاحية وآخر الفترة
+  let netDebtChangeInPeriod = totalDebtAdded - totalDebtPaid;
+  let openingDebt = Math.max(0, currentDebt - netDebtChangeInPeriod);
+  let closingDebt = currentDebt;
+
+  let depositsHtml = txList.filter(t=>t.type==='deposit').map(t=>
+    `<div class="sub" style="padding:4px 0;border-bottom:1px dashed #eee">
+      + ${t.amount} ريال — ${new Date(t.created_at).toLocaleString('ar')}
+    </div>`).join('') || '<div class="sub">لا توجد إيداعات في الفترة</div>';
+
+  let debtTxHtml = txList.filter(t=>t.type==='debt_add'||t.type==='debt_payment').map(t=>{
+    let isAdd = t.type==='debt_add';
+    return `<div class="sub" style="padding:4px 0;border-bottom:1px dashed #eee;color:${isAdd?'#c62828':'#2e7d32'}">
+      ${isAdd?'+ إضافة مديونية:':'✓ تسديد دفعة:'} ${t.amount} ريال — ${new Date(t.created_at).toLocaleString('ar')}
+    </div>`;
+  }).join('') || '<div class="sub">لا توجد حركات مديونية في الفترة</div>';
+
+  let salesHtml = salesList.map(s=>
+    `<div class="sub" style="padding:4px 0;border-bottom:1px dashed #eee">
+      كمية ${s.quantity} — بمبلغ ${s.total_amount} ريال — زبون: ${s.customer_phone||''}
+      <br>${new Date(s.created_at).toLocaleString('ar')}
+    </div>`).join('') || '<div class="sub">لا توجد مبيعات في الفترة</div>';
+
+  body.innerHTML = `
+    <div class="stmt-info-card">
+      <span class="stmt-badge">نقطة البيع</span>
+      <div class="stmt-name">${sellerName}</div>
+      <div class="stmt-phone">${sellerPhone}</div>
+      <div class="stmt-area">📍 ${sellerArea}</div>
+    </div>
+
+    <div class="debt-card">
+      <div class="lbl">إجمالي المديونية الحالية</div>
+      <div class="val">${currentDebt} ريال</div>
+      <div class="subval">رصيد البيع لديه: ${currentBalance} ريال</div>
+    </div>
+
+    <div class="date-row no-print">
+      <button class="clr" onclick="clearDateFilter()">✕</button>
+      <input type="date" id="stmtTo" value="${stmtToDate}" onchange="applyDateFilter()">
+      <input type="date" id="stmtFrom" value="${stmtFromDate}" onchange="applyDateFilter()">
+    </div>
+
+    <div class="stmt-btns no-print">
+      <button class="btn-pay" onclick="payDebtPrompt('${sellerId}')">💳 تسديد دفعة</button>
+      <button class="btn-print" onclick="window.print()">🖨️ طباعة الكشف</button>
+    </div>
+
+    <div class="stmt-btns no-print">
+      <button class="btn orange" onclick="quickAction('${sellerId}','add_debt')">➕ إضافة مديونية</button>
+      <button class="btn outline" onclick="quickAction('${sellerId}','deposit')">💰 إيداع رصيد</button>
+    </div>
+
+    <div class="stmt-summary">
+      <div class="stmt-line">
+        <span class="k">مديونية افتتاحية</span>
+        <span class="v">${openingDebt} ريال</span>
+      </div>
+      <div class="stmt-line">
+        <span class="k">مديونية آخر الفترة</span>
+        <span class="v" style="color:#c62828">${closingDebt} ريال</span>
+      </div>
+      <div class="stmt-line" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between">
+          <span class="k">إجمالي الإيداعات</span>
+          <span class="v" style="color:#2e7d32">${totalDeposits} ريال</span>
+        </div>
+        <details><summary>عرض تفاصيل الإيداعات</summary>${depositsHtml}</details>
+      </div>
+      <div class="stmt-line" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between">
+          <span class="k">حركة المديونية (تسديد / إضافة)</span>
+          <span class="v">${totalDebtPaid} / ${totalDebtAdded} ريال</span>
+        </div>
+        <details><summary>عرض تفاصيل المديونية</summary>${debtTxHtml}</details>
+      </div>
+      <div class="stmt-line" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between">
+          <span class="k">إجمالي المبيعات في الفترة</span>
+          <span class="v" style="color:#1565c0">${totalSalesVal} ريال</span>
+        </div>
+        <details><summary>عرض تفاصيل المبيعات</summary>${salesHtml}</details>
+      </div>
+    </div>
+  `;
+}
+
+function applyDateFilter(){
+  let f = document.getElementById("stmtFrom").value;
+  let t = document.getElementById("stmtTo").value;
+  if(f) stmtFromDate = f;
+  if(t) stmtToDate = t;
+  if(activeStmtSellerId) renderStatement(activeStmtSellerId);
+}
+
+function clearDateFilter(){
+  stmtFromDate = daysAgoStr(30);
+  stmtToDate = todayStr();
+  if(activeStmtSellerId) renderStatement(activeStmtSellerId);
+}
+
+async function payDebtPrompt(sellerId){
+  let v = Number(toEnDigits(prompt("مبلغ الدفعة المسددة (ريال):", "1000")||""));
+  if(!v || v<=0) return;
+  const {data,error} = await db.rpc("settle_wallet_atomic", {
+    p_seller_id: sellerId,
+    p_agent_id: u.id,
+    p_amount: v,
+    p_action: 'settle_debt'
+  });
+  if(error || !data || data.success===false){
+    return toast("خطأ: "+((data&&data.error)||error?.message||"فشل"),"#fdd");
+  }
+  toast("تم تسديد الدفعة بنجاح ✅","#dfd");
+  await loadSellersOnly();
+  renderStatement(sellerId);
+}
+
+// ================= إضافة / تعديل باقة =================
 function openPkgModal(pkgId){
   tempHiddenSellers = [];
   if(pkgId){
@@ -803,10 +1116,7 @@ async function resetPromo(){
 }
 
 async function dep(sid,bal){
-  let v=+prompt("مبلغ الإيداع:","1000");if(!v)return;
-  await db.from("seller_agent_wallets").update({balance:bal+v}).eq("seller_id",sid).eq("agent_id",u.id);
-  await db.from("transactions").insert([{seller_id:sid,agent_id:u.id,amount:v,type:"deposit"}]);
-  toast("تم الإيداع ✅","#dfd");loadA();
+  quickAction(sid, 'deposit');
 }
 
 async function loadReports(){
@@ -814,7 +1124,7 @@ async function loadReports(){
   body.innerHTML="جاري التحميل...";
   let {data:sales}=await db.from("sales").select("*").eq("agent_id",u.id);
   let totalSales=(sales||[]).length;
-  let totalRev=(sales||[]).reduce((s,x)=>s+(x.total_amount||0),0);
+  let totalRev=(sales||[]).reduce((s,x)=>s+Number(x.total_amount||0),0);
   body.innerHTML=`
     <div class="item">إجمالي عمليات البيع: <b>${totalSales}</b></div>
     <div class="item">إجمالي المبيعات: <b>${totalRev} ريال</b></div>
@@ -826,8 +1136,10 @@ async function loadReports(){
 // ================= واجهة البقالة =================
 function showSellerTab(tab){
   ['agents','sell','wallet','reports'].forEach(t=>{
-    document.getElementById("stab-"+t).style.display = (t===tab?'block':'none');
-    document.getElementById("snav-"+t).className = "bnav-item"+(t===tab?" active":"");
+    let el=document.getElementById("stab-"+t);
+    if(el) el.style.display = (t===tab?'block':'none');
+    let nv=document.getElementById("snav-"+t);
+    if(nv) nv.className = "bnav-item"+(t===tab?" active":"");
   });
   document.getElementById("topTitle").textContent =
     tab==='agents'?'الوكلاء والأرصدة':
@@ -842,7 +1154,7 @@ async function join(){
   if(!phone)return toast("أدخل جوال الوكيل","#fdd");
   let {data:a}=await db.from("users").select("*").eq("phone",phone).eq("role","agent").maybeSingle();
   if(!a)return toast("الوكيل غير موجود","#fdd");
-  let {error}=await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0}]);
+  let {error}=await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0,debt:0}]);
   if(error && !error.message.includes("duplicate")) return toast(error.message,"#fdd");
   toast("تم الانضمام للوكيل ✅","#dfd");
   document.getElementById("jphone").value="";
@@ -895,7 +1207,6 @@ async function onSelectAgentChange(){
   let {data:pkgs}=await db.from("packages").select("*").eq("agent_id",ag).eq("is_active",true).order("created_at",{ascending:false});
   let list=pkgs||[];
 
-  // إخفاء الباقات المخفية عن هذه البقالة
   list = list.filter(p=>{
     let hid = Array.isArray(p.hidden_sellers) ? p.hidden_sellers.map(String) : [];
     return !hid.includes(String(u.id));
@@ -978,7 +1289,6 @@ async function sell(){
   btn.textContent="جاري تنفيذ البيع...";
 
   try{
-    // استدعاء الدالة الذرية في قاعدة البيانات (تمنع البيع المزدوج نهائياً)
     const { data, error } = await db.rpc("execute_sale_atomic", {
       p_seller_id: u.id,
       p_agent_id: ag,
@@ -1046,7 +1356,7 @@ async function loadWalletDetails(){
   if(!tx||!tx.length){ txBox.innerHTML='<div class="sub">لا توجد عمليات بعد</div>'; return; }
   txBox.innerHTML=tx.map(t=>`
     <div class="item">
-      <b>${t.type==='deposit'?'إيداع رصيد':t.type==='sale'?'بيع كرت':t.type}</b>
+      <b>${t.type==='deposit'?'إيداع رصيد':t.type==='sale'?'بيع كرت':t.type==='debt_payment'?'تسديد دفعة':t.type==='debt_add'?'إضافة مديونية':t.type}</b>
       <span style="color:${t.amount<0?'#c62828':'#2e7d32'};font-weight:bold">${t.amount} ريال</span>
       <div class="sub">${new Date(t.created_at).toLocaleString('ar')}</div>
     </div>`).join("");
