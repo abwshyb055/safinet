@@ -8,19 +8,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#f0f4f8;margin:0;padding-bottom:80px;color:#1a1a1a}
+body{background:#f0f4f8;margin:0;padding-bottom:85px;color:#1a1a1a}
 .topbar{background:#0d7fd6;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;font-size:20px;font-weight:bold}
 .topbar .icons{display:flex;gap:14px;align-items:center;font-size:20px;cursor:pointer}
 .alert-bar{background:#ffebee;color:#b71c1c;padding:10px 14px;font-size:14px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffcdd2}
 .offer-banner{background:#0d7fd6;color:#fff;padding:14px;text-align:center;font-weight:bold;font-size:19px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px}
 .wrap{padding:12px;max-width:550px;margin:auto}
-/* كارت الباقة مطابق للصورة */
+
 .pkg-card{background:#fff;border:1.8px solid #1a1a1a;border-radius:18px;padding:14px;margin-bottom:16px;position:relative}
 .pkg-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
 .pkg-title{font-size:22px;font-weight:800;line-height:1.3;text-align:right}
 .status-badge{padding:3px 10px;border-radius:8px;font-size:13px;font-weight:bold}
 .status-off{background:#ffe8cc;color:#d9480f}
-.status-on{background:#e8f5e9;color:#2e7d32}
 .badges-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:10px}
 .b-green{background:#d8f3ea;color:#00695c;padding:5px 12px;border-radius:8px;font-size:14px;font-weight:bold}
 .b-blue{background:#d6ebff;color:#1565c0;padding:5px 12px;border-radius:8px;font-size:14px;font-weight:bold}
@@ -28,19 +27,19 @@ body{background:#f0f4f8;margin:0;padding-bottom:80px;color:#1a1a1a}
 .pkg-divider{border-top:1px solid #e0e0e0;margin:10px 0}
 .pkg-mid{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:bold}
 .mid-btn{background:none;border:none;color:#0d7fd6;font-size:14px;font-weight:bold;cursor:pointer;padding:4px 6px;display:inline-flex;align-items:center;gap:4px;width:auto;margin:0}
-.low-pill{background:#fde2e4;color:#c62828;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;margin:8px auto 0}
+.low-pill{background:#fde2e4;color:#c62828;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;margin-top:8px}
 .center{text-align:center}
 .pkg-actions{display:flex;justify-content:space-around;align-items:center;padding-top:8px;font-size:14px;font-weight:bold}
 .act{background:none;border:none;font-size:15px;font-weight:bold;cursor:pointer;padding:6px;width:auto;margin:0;display:flex;align-items:center;gap:4px}
 .act-edit{color:#0d7fd6}.act-toggle-off{color:#ef6c00}.act-toggle-on{color:#2e7d32}.act-export{color:#0d7fd6}.act-del{color:#d32f2f}
-/* زر عائم */
+
 .fab{position:fixed;bottom:74px;left:14px;background:#cfe8ff;color:#0d47a1;border:none;border-radius:16px;padding:12px 18px;font-size:16px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer;z-index:90;width:auto;margin:0}
-/* شريط سفلي */
+
 .bottom-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:6px 0;z-index:100}
 .bnav-item{flex:1;text-align:center;font-size:12px;color:#333;cursor:pointer;padding:4px 0;font-weight:bold}
 .bnav-item .ic{font-size:20px;display:block;margin-bottom:2px;padding:4px 14px;border-radius:20px}
 .bnav-item.active .ic{background:#e3f2fd;color:#0d7fd6}
-/* نماذج وحقول */
+
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:15px;background:#f8f9fb}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -48,12 +47,12 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 .btn.green{background:#2e7d32}.btn.red{background:#d32f2f}.btn.orange{background:#ef6c00}.btn.gray{background:#607d8b}
 .btn:disabled{opacity:.6}
 .sub{color:#666;font-size:12px;line-height:1.5}
-/* مودال */
+
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:12px}
 .modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
 .modal h3{margin-top:0;text-align:center}
 #toast{position:fixed;top:12px;left:12px;right:12px;z-index:9999;padding:12px;border-radius:10px;display:none;font-weight:bold;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-/* شرائح الاستثناء */
+
 .chip{display:inline-block;padding:8px 14px;border-radius:9px;margin:4px;font-size:13px;cursor:pointer;border:1px solid #ddd;font-weight:bold}
 .chip.excluded{background:#ffcdd2;color:#b71c1c;border-color:#ef9a9a}
 .chip.active{background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7}
@@ -68,7 +67,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <body>
 
 <div class="topbar">
-  <div class="icons" onclick="out()">🚪</div>
+  <div class="icons" onclick="out()" title="خروج">🚪</div>
   <div id="topTitle">الباقات والكرت</div>
   <div class="icons" onclick="showTab('sellers')">☰</div>
 </div>
@@ -85,17 +84,15 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
       <option value="seller">نقطة بيع (بقالة)</option>
     </select>
     <input id="uname" placeholder="الاسم / اسم الشبكة">
-    <input id="shop" placeholder="اسم المحل (للبقالة)">
+    <input id="shop" placeholder="اسم المحل (للبقالة فقط)">
     <input id="phone" placeholder="رقم الجوال (مثال: 772414919)" type="tel">
     <input id="pin" placeholder="كلمة السر (4 أرقام، الافتراضية 1234)" type="number">
     <button class="btn" onclick="go()">دخول / تسجيل</button>
   </div>
 </div>
 
-<!-- ================= واجهة الوكيل ================= -->
+<!-- واجهة الوكيل -->
 <div id="agentScreen" style="display:none">
-
-  <!-- تبويب الباقات -->
   <div id="tab-packages">
     <div class="offer-banner" onclick="openPromoModal()">
       🎁 العروض والمميزات <span>←</span>
@@ -103,7 +100,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     <div class="wrap" id="packagesList" style="padding-top:14px"></div>
   </div>
 
-  <!-- تبويب نقاط البيع -->
   <div id="tab-sellers" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">🏪 نقاط البيع والأرصدة</h3>
@@ -111,7 +107,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <!-- تبويب التقارير -->
   <div id="tab-reports" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">📊 ملخص سريع</h3>
@@ -119,12 +114,11 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
     </div>
   </div>
 
-  <!-- تبويب العمولات -->
   <div id="tab-comm" class="wrap" style="display:none">
     <div class="card">
       <h3 style="margin-top:0">% عمولات التطبيق</h3>
       <div class="sub">حسابك: <b id="agentNameComm"></b></div>
-      <div class="sub" style="margin-top:8px">الخطة الحالية: مجانية (تجريبية)</div>
+      <div class="sub" style="margin-top:8px">الخطة الحالية: تجريبية مجانية</div>
     </div>
   </div>
 
@@ -138,7 +132,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- ================= واجهة البقالة ================= -->
+<!-- واجهة البقالة -->
 <div id="sellerScreen" class="wrap" style="display:none">
   <div class="card">
     <b id="sname"></b>
@@ -166,17 +160,15 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- ================= المودالات ================= -->
-
-<!-- مودال إضافة / تعديل باقة -->
+<!-- مودالات -->
 <div id="pkgModal" class="modal-bg">
   <div class="modal">
     <h3 id="pkgModalTitle">➕ باقة جديدة</h3>
     <input type="hidden" id="editPkgId">
     <input id="pn" placeholder="اسم الباقة (مثال: كرت ابو 500)">
     <div class="row">
-      <input id="pc" type="text" inputmode="decimal" placeholder="سعر الكرت للزبون (ريال)">
-      <input id="ps" type="text" inputmode="decimal" placeholder="سعر الكرت لنقطة البيع (ريال)">
+      <input id="pc" type="text" inputmode="decimal" placeholder="سعر الزبون">
+      <input id="ps" type="text" inputmode="decimal" placeholder="سعر البقالة">
     </div>
     <input id="pmin" type="text" inputmode="numeric" placeholder="الحد الأدنى للتنبيه (مثلاً 10)" value="10">
 
@@ -189,7 +181,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- مودال رفع كروت -->
 <div id="uploadModal" class="modal-bg">
   <div class="modal">
     <h3>🎫 رفع كروت</h3>
@@ -203,7 +194,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- مودال عرض الكروت -->
 <div id="cardsModal" class="modal-bg">
   <div class="modal">
     <h3 id="cardsModalTitle">📦 كروت الباقة</h3>
@@ -212,7 +202,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- مودال العروض والمميزات -->
 <div id="promoModal" class="modal-bg">
   <div class="modal">
     <h3>🎁 العروض والمميزات</h3>
@@ -242,8 +231,8 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
       <div style="font-weight:bold">طريقة إرسال الكرت المجاني:</div>
       <div class="seg">
-        <button id="smAuto" class="on" onclick="setSend('auto')">✓ تلقائي (سيرفر)</button>
-        <button id="smManual" onclick="setSend('manual')">يدوي (بضغطة مني)</button>
+        <button id="smAuto" class="on" onclick="setSend('auto')">✓ تلقائي</button>
+        <button id="smManual" onclick="setSend('manual')">يدوي (بضغطة)</button>
       </div>
 
       <div style="font-weight:bold;margin-top:8px">🚫 باقات مستثناة من العرض:</div>
@@ -323,16 +312,13 @@ function showTab(tab){
   if(tab==='reports') loadReports();
 }
 
-// ================= تحميل الباقات (مطابق للصورة) =================
 async function loadA(){
   let {data:p}=await db.from("packages").select("*").eq("agent_id",u.id).order("created_at",{ascending:false});
   cachedPkgs = p||[];
 
-  // جلب نقاط البيع
   let {data:w}=await db.from("seller_agent_wallets").select("*,seller:seller_id(name,phone)").eq("agent_id",u.id);
   cachedSellers = w||[];
 
-  // جلب إعدادات العرض
   let {data:pr}=await db.from("promotions").select("*").eq("agent_id",u.id).maybeSingle();
   if(pr){ cachedPromo=pr; tempExcluded=(pr.excluded_packages||[]).map(String); }
   else { cachedPromo={accum_active:false,required_count:20,scope:'all',send_method:'auto',excluded_packages:[]}; tempExcluded=[]; }
@@ -357,25 +343,19 @@ async function loadA(){
           <div class="pkg-title">${x.name}</div>
           ${!isActive ? `<span class="status-badge status-off">معطلة</span>` : ''}
         </div>
-
         <div class="badges-col">
           <div class="b-green">سعر الكرت للزبون: ${x.price_customer} ريال</div>
           <div class="b-blue">سعر الكرت لنقطة البيع: ${x.price_seller} ريال</div>
           ${hiddenCount>0 ? `<div class="b-red" onclick="openPkgModal('${x.id}')">🚫 مخفية عن ${hiddenCount} نقطة</div>` : ''}
         </div>
-
         <div class="pkg-divider"></div>
-
         <div class="pkg-mid">
           <span style="color:${isLow?'#c62828':'#2e7d32'}">☰ متاح: ${avail} كرت</span>
           <button class="mid-btn" onclick="viewCards('${x.id}','${x.name.replace(/'/g,"\\'")}')">☰ الكروت</button>
           <button class="mid-btn" onclick="openUploadModal('${x.id}','${x.name.replace(/'/g,"\\'")}')">📤 رفع كروت</button>
         </div>
-
         ${isLow ? `<div class="center"><span class="low-pill">⚠️ وصلت للحد الأدنى للكروت</span></div>` : ''}
-
         <div class="pkg-divider"></div>
-
         <div class="pkg-actions">
           <button class="act act-edit" onclick="openPkgModal('${x.id}')">✏️ تعديل</button>
           ${isActive
@@ -389,14 +369,12 @@ async function loadA(){
     `;
   }
 
-  // شريط التنبيه الأحمر العلوي
   let ab=document.getElementById("alertBar");
   if(lowList.length){
     ab.style.display="flex";
     ab.innerHTML=`<span>⚠️ باقات وصلت الحد الأدنى للكروت: ${lowList.join(" , ")}</span><span onclick="this.parentElement.style.display='none'" style="cursor:pointer">✕</span>`;
   }else ab.style.display="none";
 
-  // نقاط البيع
   let sList=document.getElementById("sellersList");
   sList.innerHTML="";
   if(!cachedSellers.length) sList.innerHTML='<div class="sub">لا توجد نقاط بيع مرتبطة بعد</div>';
@@ -410,11 +388,9 @@ async function loadA(){
       </div>`;
   }
 
-  // تحديث مودال العروض
   renderPromoModalContent();
 }
 
-// ================= إضافة / تعديل باقة =================
 function openPkgModal(pkgId){
   tempHiddenSellers = [];
   if(pkgId){
@@ -442,7 +418,7 @@ function openPkgModal(pkgId){
 function renderHideSellersBox(){
   let box=document.getElementById("hideSellersBox");
   if(!cachedSellers.length){
-    box.innerHTML='<div class="sub">لا توجد نقاط بيع مسجلة لديك لإخفاء الباقة عنها</div>';
+    box.innerHTML='<div class="sub">لا توجد نقاط بيع مسجلة لديك</div>';
     return;
   }
   box.innerHTML="";
@@ -474,13 +450,13 @@ async function savePkg(){
   try{
     if(editId){
       let {error}=await db.from("packages").update({
-        name, price_customer:pc, price_seller:ps, min_stock:ms,
+        name, price_customer:pc, price_seller:ps, min_stock:ms, hidden_sellers:tempHiddenSellers
       }).eq("id",editId);
       if(error) throw error;
       toast("تم تعديل الباقة ✅","#dfd");
     }else{
       let {error}=await db.from("packages").insert([{
-        agent_id:u.id, name, price_customer:pc, price_seller:ps, min_stock:ms, is_active:true, 
+        agent_id:u.id, name, price_customer:pc, price_seller:ps, min_stock:ms, is_active:true, hidden_sellers:tempHiddenSellers
       }]);
       if(error) throw error;
       toast("تمت إضافة الباقة ✅","#dfd");
@@ -510,13 +486,12 @@ async function deletePkg(id, name){
   loadA();
 }
 
-// ================= الكروت: عرض / رفع / تصدير =================
 async function viewCards(pkgId, pkgName){
   document.getElementById("cardsModalTitle").textContent="📦 كروت: "+pkgName;
   let body=document.getElementById("cardsListBody");
   body.innerHTML="جاري التحميل...";
   let {data}=await db.from("cards").select("*").eq("package_id",pkgId).order("created_at",{ascending:false}).limit(200);
-  if(!data||!data.length){ body.innerHTML='<div class="sub">لا توجد كروت في هذه الباقة</div>'; openModal("cardsModal"); return; }
+  if(!data||!data.length){ body.innerHTML='<div class="sub">لا توجد كروت</div>'; openModal("cardsModal"); return; }
   let avail=data.filter(c=>c.status==="available").length;
   let sold=data.filter(c=>c.status==="sold").length;
   let gift=data.filter(c=>c.status==="gift").length;
@@ -536,10 +511,9 @@ function openUploadModal(pkgId, pkgName){
 }
 
 async function exportCards(pkgId, pkgName){
-  let {data}=await db.from("cards").select("code,status").eq("package_id",pkgId).eq("status","available");
+  let {data}=await db.from("cards").select("code").eq("package_id",pkgId).eq("status","available");
   if(!data||!data.length) return toast("لا توجد كروت متاحة للتصدير","#fdd");
-  let txt=data.map(c=>c.code).join("\n");
-  let blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+  let blob=new Blob([data.map(c=>c.code).join("\n")],{type:"text/plain;charset=utf-8"});
   let a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
   a.download=`cards_${pkgName}.txt`;
@@ -547,7 +521,6 @@ async function exportCards(pkgId, pkgName){
   toast("تم تصدير "+data.length+" كود 📤","#dfd");
 }
 
-// ================= استخراج الأكواد ورفعها =================
 function extractCodesFromText(txt){
   txt=toEnDigits(txt).replace(/\r/g,"\n");
   let tokens=txt.split(/[\n,;\t ]+/).map(s=>s.trim()).filter(Boolean);
@@ -569,7 +542,7 @@ async function handleCardFile(e){
   try{
     let text="";
     if(file.type==="application/pdf" || file.name.toLowerCase().endsWith(".pdf")){
-      if(!window.pdfjsLib) return toast("مكتبة PDF لم تُحمّل بعد","#fdd");
+      if(!window.pdfjsLib) return toast("مكتبة PDF لم تُحمّل","#fdd");
       const buf=await file.arrayBuffer();
       const pdf=await pdfjsLib.getDocument({data:buf}).promise;
       let parts=[];
@@ -585,7 +558,7 @@ async function handleCardFile(e){
     let codes=extractCodesFromText(text);
     if(!codes.length) return toast("لم يتم العثور على أكواد صالحة","#fdd");
     document.getElementById("codes").value=codes.join("\n");
-    toast("تم استخراج "+codes.length+" كود. راجعها ثم اضغط رفع الكروت","#dfd");
+    toast("تم استخراج "+codes.length+" كود","#dfd");
   }catch(err){
     toast("فشل قراءة الملف: "+(err.message||err),"#fdd");
   }finally{
@@ -607,14 +580,12 @@ async function upCards(){
   loadA();
 }
 
-// ================= العروض والمميزات =================
 function openPromoModal(){
   renderPromoModalContent();
   openModal("promoModal");
 }
 
 function renderPromoModalContent(){
-  // 1. كرت عليك وكرت علينا
   let instBox=document.getElementById("instantList");
   instBox.innerHTML="";
   for(let x of cachedPkgs){
@@ -623,7 +594,6 @@ function renderPromoModalContent(){
     instBox.innerHTML+=`<div class="pkg-row"><b style="font-size:13px">${x.name}</b><select id="inst_${x.id}">${opts}</select></div>`;
   }
 
-  // 2. العرض التراكمي
   document.getElementById("accActive").checked=!!cachedPromo.accum_active;
   document.getElementById("accCount").value=cachedPromo.required_count||20;
   setScope(cachedPromo.scope||'all');
@@ -692,7 +662,6 @@ async function resetPromo(){
   loadA();
 }
 
-// ================= إيداع وتقارير =================
 async function dep(sid,bal){
   let v=+prompt("مبلغ الإيداع:","1000");if(!v)return;
   await db.from("seller_agent_wallets").update({balance:bal+v}).eq("seller_id",sid).eq("agent_id",u.id);
@@ -714,13 +683,12 @@ async function loadReports(){
   `;
 }
 
-// ================= البقالة =================
 async function join(){
   let phone=toEnDigits(document.getElementById("jphone").value.trim());
   if(!phone)return toast("أدخل جوال الوكيل","#fdd");
   let {data:a}=await db.from("users").select("*").eq("phone",phone).eq("role","agent").maybeSingle();
   if(!a)return toast("الوكيل غير موجود","#fdd");
-  let {error}=await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0}]);
+  let {error}=await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0,status:"active"}]);
   if(error && !error.message.includes("duplicate")) return toast(error.message,"#fdd");
   toast("تم الانضمام للوكيل ✅","#dfd");
   loadS();
@@ -744,7 +712,8 @@ async function loadP(){
   let ag=document.getElementById("sa").value;
   if(!ag){document.getElementById("sp").innerHTML="";return;}
   let {data}=await db.from("packages").select("*").eq("agent_id",ag).eq("is_active",true);
-  document.getElementById("sp").innerHTML=(data||[]).map(x=>`<option value="${x.id}">${x.name} - ${x.price_seller} ريال</option>`).join("");
+  let visible=(data||[]).filter(x=>!(x.hidden_sellers||[]).map(String).includes(String(u.id)));
+  document.getElementById("sp").innerHTML=visible.map(x=>`<option value="${x.id}">${x.name} - ${x.price_seller} ريال</option>`).join("");
 }
 
 async function sell(){
