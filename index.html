@@ -4,61 +4,177 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>صافي نت - SafiNet</title>
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%B5%D8%A7%D9%81%D9%8A%20%D9%86%D8%AA%22%2C%22short_name%22%3A%22%D8%B5%D8%A7%D9%81%D9%8A%20%D9%86%D8%AA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231976D2%22%2C%22theme_color%22%3A%22%231976D2%22%7D">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:sans-serif;background:#f0f4f8;margin:0;padding:12px}
-.h{background:#1976D2;color:#fff;padding:12px;text-align:center;font-weight:bold;border-radius:8px;margin-bottom:10px}
-.c{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 2px 5px #0001}
-input,select,textarea,button{width:100%;padding:10px;margin:5px 0;border-radius:6px;border:1px solid #ccc;box-sizing:border-box}
-button{background:#1976D2;color:#fff;border:none;font-weight:bold}
-.g{background:#4CAF50}.r{background:#F44336}.o{background:#FF9800}
-.i{border-bottom:1px solid #eee;padding:6px 0;font-size:14px}
-#msg{padding:8px;border-radius:6px;margin-bottom:8px;display:none}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#eef3f9;margin:0;padding-bottom:70px;color:#1a1a1a}
+.topbar{background:#1976D2;color:#fff;padding:14px;text-align:center;font-size:18px;font-weight:bold;position:sticky;top:0;z-index:10}
+.alert{background:#ffebee;color:#c62828;padding:10px 12px;font-size:13px;font-weight:bold;border-bottom:1px solid #ffcdd2}
+.offer-banner{background:#1976D2;color:#fff;padding:12px;text-align:center;font-weight:bold;cursor:pointer;font-size:16px}
+.wrap{padding:12px;max-width:550px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid #e0e0e0}
+input,select,textarea,button{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:14px;box-sizing:border-box}
+button{background:#1976D2;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button.green{background:#2e7d32}button.red{background:#d32f2f}button.orange{background:#ef6c00}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{border-bottom:1px solid #eee;padding:8px 0;font-size:14px}.item:last-child{border:none}
+.sub{color:#666;font-size:12px;line-height:1.5}
+.badge{background:#e3f2fd;color:#1565c0;padding:3px 9px;border-radius:12px;font-size:12px;display:inline-block;margin:2px}
+.badge-gift{background:#fff3e0;color:#e65100}
+.chip{display:inline-block;padding:8px 14px;border-radius:8px;margin:4px;font-size:13px;cursor:pointer;border:1px solid #ddd;user-select:none}
+.chip.excluded{background:#ffcdd2;color:#b71c1c;border-color:#ef9a9a}
+.chip.active{background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7}
+.switch-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.switch{position:relative;display:inline-block;width:50px;height:26px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;transition:.3s;border-radius:26px}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;transition:.3s;border-radius:50%}
+input:checked+.slider{background:#1976D2}
+input:checked+.slider:before{transform:translateX(24px)}
+.pkg-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;background:#f8f9fa;padding:8px;border-radius:10px}
+.pkg-row select{width:52%;margin:0}
+.seg{display:flex;border:1px solid #ccc;border-radius:20px;overflow:hidden;margin:6px 0}
+.seg button{background:#fff;color:#333;border:none;border-radius:0;margin:0;padding:9px;font-size:13px}
+.seg button.on{background:#00897b;color:#fff}
+#msg{padding:10px;border-radius:8px;margin:10px;display:none;font-weight:bold;text-align:center}
 </style>
 </head>
 <body>
-<div class="h">🌐 صافي نت - SafiNet</div>
+
+<div class="topbar">الباقات والكرت</div>
+<div id="alertBanner" class="alert" style="display:none"></div>
 <div id="msg"></div>
 
-<div id="login" class="c">
-  <select id="role"><option value="agent">وكيل</option><option value="seller">بقالة</option></select>
-  <input id="uname" placeholder="الاسم / اسم الشبكة">
-  <input id="shop" placeholder="اسم المحل (للبقالة)">
-  <input id="phone" placeholder="رقم الجوال (مثال: 772414919)" type="tel">
-  <input id="pin" placeholder="كلمة السر (4 أرقام)" type="number">
-  <button onclick="go()">دخول / تسجيل</button>
+<!-- شاشة الدخول -->
+<div id="login" class="wrap">
+  <div class="card">
+    <h3 style="text-align:center;margin-top:0">🌐 صافي نت</h3>
+    <select id="role"><option value="agent">وكيل</option><option value="seller">نقطة بيع (بقالة)</option></select>
+    <input id="uname" placeholder="الاسم / اسم الشبكة">
+    <input id="shop" placeholder="اسم المحل (للبقالة)">
+    <input id="phone" placeholder="رقم الجوال (مثال: 772414919)" type="tel">
+    <input id="pin" placeholder="كلمة السر (4 أرقام، الافتراضي 1234)" type="number">
+    <button onclick="go()">دخول / تسجيل</button>
+  </div>
 </div>
 
-<div id="agent" class="c" style="display:none">
-  <b id="aname"></b> <button class="r" onclick="out()">خروج</button>
-  <hr>
-  <input id="pn" placeholder="اسم الباقة">
-  <input id="pc" type="number" placeholder="سعر الزبون">
-  <input id="ps" type="number" placeholder="سعر البقالة">
-  <input id="po" type="number" placeholder="عرض المكافأة: كم كرت لكرت مجاني؟ (0=بدون)">
-  <button class="g" onclick="addPkg()">إضافة باقة</button>
-  <hr>
-  <select id="up"></select><textarea id="codes" rows="2" placeholder="أكواد الكروت (سطر لكل كود)"></textarea>
-  <button class="g" onclick="upCards()">رفع كروت</button>
-  <hr><div id="pList"></div><hr><div id="sList"></div>
+<!-- واجهة الوكيل -->
+<div id="agent" class="wrap" style="display:none">
+  <div class="card">
+    <b id="aname"></b> <button class="red" style="width:auto;padding:6px 12px;float:left" onclick="out()">خروج</button>
+    <div style="clear:both"></div>
+  </div>
+
+  <div class="offer-banner" onclick="document.getElementById('promoSec').scrollIntoView({behavior:'smooth'})">
+    🎁 العروض والمميزات ←
+  </div>
+
+  <!-- إضافة باقة -->
+  <div class="card">
+    <h4>➕ إضافة باقة</h4>
+    <input id="pn" placeholder="اسم الباقة (مثال: كرت ابو 500)">
+    <div class="row">
+      <input id="pc" type="number" placeholder="سعر الزبون">
+      <input id="ps" type="number" placeholder="سعر البقالة">
+    </div>
+    <input id="pmin" type="number" placeholder="الحد الأدنى للتنبيه (مثلاً 10)" value="10">
+    <button class="green" onclick="addPkg()">حفظ الباقة</button>
+  </div>
+
+  <!-- رفع كروت -->
+  <div class="card">
+    <h4>🎫 رفع كروت</h4>
+    <select id="up"></select>
+    <textarea id="codes" rows="3" placeholder="أكواد الكروت (سطر لكل كود)"></textarea>
+    <button class="green" onclick="upCards()">رفع كروت</button>
+  </div>
+
+  <!-- قسم العروض والمكافآت -->
+  <div id="promoSec">
+    <div class="card">
+      <h4>🛒 كرت عليك وكرت علينا</h4>
+      <div class="sub">عند شراء أي كرت يحصل المشتري فوراً على كرت إهداء من الباقة التي تحددها لكل باقة (كرت مقابل كل كرت).</div>
+      <div id="instantList"></div>
+      <button class="green" onclick="saveInstant()">💾 حفظ إعدادات الإهداء</button>
+    </div>
+
+    <div class="card">
+      <div class="switch-row">
+        <h4 style="margin:0">🎁 عرض الكرت المجاني</h4>
+        <label class="switch"><input type="checkbox" id="accActive"><span class="slider"></span></label>
+      </div>
+      <div class="sub">المشتري (برقم جواله) عند شرائه العدد المحدد من كروت باقة معينة يحصل على كرت مجاني من نفس الباقة، ويصفّر عداده ويبدأ من جديد.</div>
+
+      <div style="margin-top:10px;font-weight:bold">النطاق:</div>
+      <div class="seg">
+        <button id="scAll" class="on" onclick="setScope('all')">✓ كل نقاط البيع</button>
+        <button id="scOne" onclick="setScope('one')">نقطة محددة</button>
+      </div>
+
+      <div style="font-weight:bold">عدد الكروت لاستحقاق كرت مجاني:</div>
+      <input id="accCount" type="number" value="20">
+
+      <div style="font-weight:bold">طريقة إرسال الكرت المجاني:</div>
+      <div class="seg">
+        <button id="smAuto" class="on" onclick="setSend('auto')">✓ تلقائي</button>
+        <button id="smManual" onclick="setSend('manual')">يدوي (بضغطة)</button>
+      </div>
+
+      <div style="font-weight:bold;margin-top:8px">🚫 باقات مستثناة من العرض:</div>
+      <div class="sub">اضغط على الباقة لاستثنائها (الوردي = مستثناة، الأخضر = مشمولة بالعرض)</div>
+      <div id="excludeChips" style="margin:8px 0"></div>
+
+      <button onclick="saveAccum()">💾 حفظ إعدادات العرض</button>
+      <button class="red" style="margin-top:6px" onclick="resetPromo()">🔄 تصفير بيانات العرض (منح + عدادات)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>📦 الباقات الحالية</h4>
+    <div id="pList"></div>
+  </div>
+
+  <div class="card">
+    <h4>🏪 نقاط البيع</h4>
+    <div id="sList"></div>
+  </div>
 </div>
 
-<div id="seller" class="c" style="display:none">
-  <b id="sname"></b> <button class="r" onclick="out()">خروج</button>
-  <hr>
-  <input id="jphone" placeholder="رقم جوال الوكيل للانضمام"><button onclick="join()">انضمام</button>
-  <hr>
-  <div id="wList"></div>
-  <select id="sa" onchange="loadP()"></select><select id="sp"></select>
-  <input id="qty" type="number" value="1"><input id="cphone" placeholder="جوال المشتري">
-  <button class="g" onclick="sell()">بيع وإرسال واتساب</button>
+<!-- واجهة البقالة -->
+<div id="seller" class="wrap" style="display:none">
+  <div class="card">
+    <b id="sname"></b> <button class="red" style="width:auto;padding:6px 12px;float:left" onclick="out()">خروج</button>
+    <div style="clear:both"></div>
+  </div>
+
+  <div class="card">
+    <h4>🤝 الوكلاء والرصيد</h4>
+    <div id="wList"></div>
+    <hr>
+    <input id="jphone" placeholder="رقم جوال الوكيل للانضمام">
+    <button onclick="join()">انضمام لوكيل</button>
+  </div>
+
+  <div class="card">
+    <h4>🛒 بيع كرت</h4>
+    <select id="sa" onchange="loadP()"></select>
+    <select id="sp"></select>
+    <div class="row">
+      <input id="qty" type="number" value="1" min="1" placeholder="الكمية">
+      <input id="cphone" placeholder="جوال المشتري" type="tel">
+    </div>
+    <button class="green" onclick="sell()">تنفيذ البيع وإرسال واتساب</button>
+  </div>
 </div>
 
 <script>
 const db = supabase.createClient("https://ytjlbtsxdgqektklvbbp.supabase.co","sb_publishable_ulBLY5U99rnrtffoiQdlfw_4gp6CVYd");
 let u = JSON.parse(localStorage.getItem("sn")||"null");
-function m(t,c){let e=document.getElementById("msg");e.textContent=t;e.style.background=c;e.style.display="block";setTimeout(()=>e.style.display="none",4500)}
+let cachedPkgs = [];
+let cachedPromo = {accum_active:false, required_count:20, scope:'all', send_method:'auto', excluded_packages:[]};
+let tempExcluded = [];
+
+function m(t,c){let e=document.getElementById("msg");e.textContent=t;e.style.background=c;e.style.display="block";setTimeout(()=>e.style.display="none",4000)}
 
 async function go(){
   let r=document.getElementById("role").value;
@@ -79,117 +195,279 @@ async function go(){
 function out(){localStorage.removeItem("sn");u=null;document.getElementById("login").style.display="block";document.getElementById("agent").style.display="none";document.getElementById("seller").style.display="none"}
 function home(){
   document.getElementById("login").style.display="none";
-  if(u.role==="agent"){document.getElementById("agent").style.display="block";document.getElementById("aname").textContent=u.name;loadA()}
-  else{document.getElementById("seller").style.display="block";document.getElementById("sname").textContent=u.name+(u.shop_name?" - "+u.shop_name:"");loadS()}
+  if(u.role==="agent"){
+    document.getElementById("agent").style.display="block";
+    document.getElementById("aname").textContent=u.name;
+    loadA();
+  }else{
+    document.getElementById("seller").style.display="block";
+    document.getElementById("sname").textContent=u.name+(u.shop_name?" - "+u.shop_name:"");
+    loadS();
+  }
 }
+
 async function addPkg(){
-  let oc=+document.getElementById("po").value||0;
+  let ms=+document.getElementById("pmin").value||10;
   let res=await db.from("packages").insert([{
     agent_id:u.id,
     name:document.getElementById("pn").value,
     price_customer:+document.getElementById("pc").value,
     price_seller:+document.getElementById("ps").value,
-    offer_active:oc>0,
-    offer_count:oc>0?oc:10
+    min_stock:ms
   }]);
-  if(res.error)return m(res.error.message,"#fdd");m("تمت إضافة الباقة","#dfd");loadA();
+  if(res.error)return m(res.error.message,"#fdd");
+  m("تمت إضافة الباقة","#dfd");loadA();
 }
+
 async function loadA(){
-  let {data:p}=await db.from("packages").select("*").eq("agent_id",u.id);
-  document.getElementById("up").innerHTML=document.getElementById("pList").innerHTML="";
-  for(let x of p||[]){
+  let {data:p}=await db.from("packages").select("*").eq("agent_id",u.id).order("created_at",{ascending:false});
+  cachedPkgs = p||[];
+  document.getElementById("up").innerHTML="";
+  document.getElementById("pList").innerHTML="";
+  document.getElementById("instantList").innerHTML="";
+
+  let lowList=[];
+  let {data:pr}=await db.from("promotions").select("*").eq("agent_id",u.id).maybeSingle();
+  if(pr){
+    cachedPromo=pr;
+    tempExcluded=(pr.excluded_packages||[]).map(String);
+  }else{
+    cachedPromo={accum_active:false,required_count:20,scope:'all',send_method:'auto',excluded_packages:[]};
+    tempExcluded=[];
+  }
+
+  for(let x of cachedPkgs){
     let {count}=await db.from("cards").select("*",{count:"exact",head:true}).eq("package_id",x.id).eq("status","available");
-    let offerTxt = x.offer_active ? `🎁 عرض: ${x.offer_count}+1` : `بدون عرض`;
+    let avail = count||0;
+    let minS = x.min_stock || 10;
+    if(avail <= minS) lowList.push(x.name);
+
     document.getElementById("up").innerHTML+=`<option value="${x.id}">${x.name}</option>`;
+
+    let giftPkg = cachedPkgs.find(g => g.id === x.instant_gift_package_id);
+    let offerTxt = giftPkg ? `🎁 إهداء من: ${giftPkg.name}` : `بدون إهداء`;
+
     document.getElementById("pList").innerHTML+=`
-      <div class="i">
-        <b>${x.name}</b><br>
-        زبون:${x.price_customer} | بقالة:${x.price_seller} | متاح:${count||0}<br>
-        <span style="color:#e67e22">${offerTxt}</span>
-        <button class="o" onclick="setOffer('${x.id}',${x.offer_active?1:0},${x.offer_count})">تعديل/إيقاف العرض</button>
+      <div class="item">
+        <b>${x.name}</b> <span class="badge">متاح: ${avail} كرت</span><br>
+        <span class="sub">سعر الزبون: ${x.price_customer} | سعر البقالة: ${x.price_seller}</span><br>
+        <span class="badge badge-gift">${offerTxt}</span>
+      </div>`;
+
+    let opts = `<option value="">بدون إهداء</option>` +
+      cachedPkgs.map(g => `<option value="${g.id}" ${x.instant_gift_package_id===g.id?'selected':''}>إهداء من: ${g.name}</option>`).join("");
+
+    document.getElementById("instantList").innerHTML+=`
+      <div class="pkg-row">
+        <b style="font-size:13px">${x.name}</b>
+        <select id="inst_${x.id}">${opts}</select>
       </div>`;
   }
+
+  let banner=document.getElementById("alertBanner");
+  if(lowList.length){
+    banner.style.display="block";
+    banner.textContent="⚠️ باقات وصلت الحد الأدنى للكروت: "+lowList.join(" , ");
+  }else banner.style.display="none";
+
+  document.getElementById("accActive").checked=!!cachedPromo.accum_active;
+  document.getElementById("accCount").value=cachedPromo.required_count||20;
+  setScope(cachedPromo.scope||'all');
+  setSend(cachedPromo.send_method||'auto');
+  renderChips();
+
   let {data:w}=await db.from("seller_agent_wallets").select("*,seller:seller_id(name,phone)").eq("agent_id",u.id);
   document.getElementById("sList").innerHTML="";
   for(let x of w||[]){
-    document.getElementById("sList").innerHTML+=`<div class="i"><b>${x.seller?.name}</b> (${x.seller?.phone})<br>الرصيد:${x.balance} <button onclick="dep('${x.seller_id}',${x.balance})">إيداع</button></div>`;
+    document.getElementById("sList").innerHTML+=`
+      <div class="item">
+        <b>${x.seller?.name||'بقالة'}</b> (${x.seller?.phone||''})<br>
+        الرصيد: ${x.balance} ريال
+        <button class="orange" style="width:auto;padding:5px 10px;float:left" onclick="dep('${x.seller_id}',${x.balance})">إيداع</button>
+        <div style="clear:both"></div>
+      </div>`;
   }
 }
-async function setOffer(id,active,count){
-  let v=prompt("أدخل عدد الكروت للكرت المجاني (0 لإيقاف العرض):",active?count:10);
-  if(v===null)return;
-  let n=+v;
-  await db.from("packages").update({offer_active:n>0, offer_count:n>0?n:10}).eq("id",id);
-  m(n>0?("تم تفعيل العرض: "+n+"+1"):"تم إيقاف العرض","#dfd");
+
+function renderChips(){
+  let box=document.getElementById("excludeChips");
+  box.innerHTML="";
+  for(let x of cachedPkgs){
+    let isEx=tempExcluded.includes(String(x.id));
+    box.innerHTML+=`<span class="chip ${isEx?'excluded':'active'}" onclick="toggleExclude('${x.id}')">${isEx?'✓ ':''}${x.name}</span>`;
+  }
+}
+function toggleExclude(id){
+  id=String(id);
+  if(tempExcluded.includes(id)) tempExcluded=tempExcluded.filter(x=>x!==id);
+  else tempExcluded.push(id);
+  renderChips();
+}
+function setScope(v){
+  cachedPromo.scope=v;
+  document.getElementById("scAll").className = v==='all'?'on':'';
+  document.getElementById("scOne").className = v==='one'?'on':'';
+}
+function setSend(v){
+  cachedPromo.send_method=v;
+  document.getElementById("smAuto").className = v==='auto'?'on':'';
+  document.getElementById("smManual").className = v==='manual'?'on':'';
+}
+
+async function saveInstant(){
+  for(let x of cachedPkgs){
+    let val=document.getElementById("inst_"+x.id).value || null;
+    await db.from("packages").update({instant_gift_package_id:val}).eq("id",x.id);
+  }
+  m("تم حفظ إعدادات الإهداء الفوري ✅","#dfd");
   loadA();
 }
+
+async function saveAccum(){
+  let active=document.getElementById("accActive").checked;
+  let cnt=+document.getElementById("accCount").value||20;
+  let payload={
+    agent_id:u.id,
+    accum_active:active,
+    required_count:cnt,
+    scope:cachedPromo.scope||'all',
+    send_method:cachedPromo.send_method||'auto',
+    excluded_packages:tempExcluded,
+    updated_at:new Date().toISOString()
+  };
+  let {error}=await db.from("promotions").upsert(payload,{onConflict:'agent_id'});
+  if(error)return m(error.message,"#fdd");
+  m("تم حفظ إعدادات العرض ✅","#dfd");
+  loadA();
+}
+
+async function resetPromo(){
+  if(!confirm("هل تريد تصفير جميع عدادات العملاء والمكافآت؟")) return;
+  await db.from("customer_counters").delete().eq("agent_id",u.id);
+  await db.from("cards").update({status:"available",sold_to:null,sold_by:null}).eq("agent_id",u.id).eq("status","gift");
+  m("تم تصفير بيانات العرض 🔄","#dfd");
+}
+
 async function upCards(){
   let arr=document.getElementById("codes").value.split("\n").map(x=>x.trim()).filter(Boolean).map(c=>({package_id:document.getElementById("up").value,agent_id:u.id,code:c}));
   if(!arr.length)return;
   let res=await db.from("cards").insert(arr);
-  if(res.error)return m(res.error.message,"#fdd");m("تم رفع "+arr.length+" كرت","#dfd");document.getElementById("codes").value="";loadA();
+  if(res.error)return m(res.error.message,"#fdd");
+  m("تم رفع "+arr.length+" كرت","#dfd");
+  document.getElementById("codes").value="";loadA();
 }
+
 async function dep(sid,bal){
   let v=+prompt("مبلغ الإيداع:","1000");if(!v)return;
   await db.from("seller_agent_wallets").update({balance:bal+v}).eq("seller_id",sid).eq("agent_id",u.id);
   await db.from("transactions").insert([{seller_id:sid,agent_id:u.id,amount:v,type:"deposit"}]);
   m("تم الإيداع","#dfd");loadA();
 }
+
+// ====== البقالة ======
 async function join(){
-  let {data:a}=await db.from("users").select("*").eq("phone",document.getElementById("jphone").value.trim()).eq("role","agent").maybeSingle();
+  let phone=document.getElementById("jphone").value.trim();
+  if(!phone)return m("أدخل جوال الوكيل","#fdd");
+  let {data:a}=await db.from("users").select("*").eq("phone",phone).eq("role","agent").maybeSingle();
   if(!a)return m("الوكيل غير موجود","#fdd");
-  await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0}]);
-  m("تم الانضمام","#dfd");loadS();
+  let {error}=await db.from("seller_agent_wallets").insert([{seller_id:u.id,agent_id:a.id,balance:0}]);
+  if(error && !error.message.includes("duplicate")) return m(error.message,"#fdd");
+  m("تم الانضمام للوكيل ✅","#dfd");
+  loadS();
 }
 async function loadS(){
   let {data}=await db.from("seller_agent_wallets").select("*,agent:agent_id(name)").eq("seller_id",u.id);
-  document.getElementById("wList").innerHTML=document.getElementById("sa").innerHTML="";
+  document.getElementById("wList").innerHTML="";
+  document.getElementById("sa").innerHTML="";
+  if(!data||!data.length){
+    document.getElementById("wList").innerHTML='<div class="sub">لم تنضم لأي وكيل بعد</div>';
+  }
   for(let x of data||[]){
-    document.getElementById("wList").innerHTML+=`<div class="i"><b>${x.agent?.name}</b> - رصيدك: ${x.balance}</div>`;
-    document.getElementById("sa").innerHTML+=`<option value="${x.agent_id}">${x.agent?.name} (${x.balance})</option>`;
+    document.getElementById("wList").innerHTML+=`<div class="item"><b>${x.agent?.name}</b> - رصيدك: <b>${x.balance} ريال</b></div>`;
+    document.getElementById("sa").innerHTML+=`<option value="${x.agent_id}">${x.agent?.name} (رصيد: ${x.balance})</option>`;
   }
   loadP();
 }
 async function loadP(){
-  let {data}=await db.from("packages").select("*").eq("agent_id",document.getElementById("sa").value);
-  document.getElementById("sp").innerHTML=(data||[]).map(x=>`<option value="${x.id}">${x.name} - ${x.price_seller}${x.offer_active?" 🎁":""}</option>`).join("");
+  let ag=document.getElementById("sa").value;
+  if(!ag){document.getElementById("sp").innerHTML="";return;}
+  let {data}=await db.from("packages").select("*").eq("agent_id",ag).eq("is_active",true);
+  document.getElementById("sp").innerHTML=(data||[]).map(x=>`<option value="${x.id}">${x.name} - ${x.price_seller} ريال</option>`).join("");
 }
-async function sell(){
-  let {data:p}=await db.from("packages").select("*").eq("id",document.getElementById("sp").value).single();
-  let {data:w}=await db.from("seller_agent_wallets").select("*").eq("seller_id",u.id).eq("agent_id",document.getElementById("sa").value).single();
-  let q=+document.getElementById("qty").value,cost=p.price_seller*q;
-  let cphone=document.getElementById("cphone").value.trim();
-  if(w.balance<cost)return m("الرصيد غير كافٍ","#fdd");
-  let {data:cs}=await db.from("cards").select("*").eq("package_id",p.id).eq("status","available").limit(q);
-  if(!cs||cs.length<q)return m("الكروت غير متوفرة","#fdd");
-  await db.from("seller_agent_wallets").update({balance:w.balance-cost}).eq("id",w.id);
-  await db.from("cards").update({status:"sold",sold_to:cphone}).in("id",cs.map(x=>x.id));
-  await db.from("sales").insert([{seller_id:u.id,agent_id:document.getElementById("sa").value,package_id:p.id,quantity:q,total_amount:cost,customer_phone:cphone}]);
 
-  // 🎁 حساب المكافآت التراكمية
-  let giftCodes=[];
-  if(p.offer_active && p.offer_count>0){
-    let {data:allSales}=await db.from("sales").select("quantity").eq("seller_id",u.id).eq("package_id",p.id);
-    let totalSold=(allSales||[]).reduce((s,x)=>s+(x.quantity||0),0);
-    let earned=Math.floor(totalSold/p.offer_count);
-    let {data:haveGifts}=await db.from("cards").select("id").eq("package_id",p.id).eq("status","gift").eq("sold_by",u.id);
-    let need=earned-((haveGifts||[]).length);
-    if(need>0){
-      let {data:gcs}=await db.from("cards").select("*").eq("package_id",p.id).eq("status","available").limit(need);
-      if(gcs&&gcs.length>0){
-        await db.from("cards").update({status:"gift",sold_to:cphone,sold_by:u.id}).in("id",gcs.map(x=>x.id));
-        giftCodes=gcs.map(x=>x.code);
-      }
+async function sell(){
+  let ag=document.getElementById("sa").value;
+  let pkgId=document.getElementById("sp").value;
+  let q=+document.getElementById("qty").value;
+  let cphone=document.getElementById("cphone").value.trim();
+  if(!ag||!pkgId||!q||!cphone)return m("أكمل بيانات البيع","#fdd");
+
+  let {data:p}=await db.from("packages").select("*").eq("id",pkgId).single();
+  let {data:w}=await db.from("seller_agent_wallets").select("*").eq("seller_id",u.id).eq("agent_id",ag).single();
+  let cost=p.price_seller*q;
+  if(w.balance<cost)return m("الرصيد غير كافٍ. المتاح: "+w.balance,"#fdd");
+
+  let usedIds=[];
+
+  let {data:paidCards}=await db.from("cards").select("*").eq("package_id",p.id).eq("status","available").limit(q);
+  if(!paidCards||paidCards.length<q)return m("الكروت المتاحة غير كافية للباقة المختارة","#fdd");
+  usedIds = paidCards.map(x=>x.id);
+
+  let instCards=[];
+  if(p.instant_gift_package_id){
+    let giftPkgId = p.instant_gift_package_id;
+    let query = db.from("cards").select("*").eq("package_id",giftPkgId).eq("status","available");
+    if(giftPkgId === p.id) query = query.not("id","in","("+usedIds.join(",")+")");
+    let {data:ic}=await query.limit(q);
+    if(!ic||ic.length<q) return m("كروت باقة الإهداء غير كافية","#fdd");
+    instCards=ic;
+    usedIds.push(...ic.map(x=>x.id));
+  }
+
+  let {data:promo}=await db.from("promotions").select("*").eq("agent_id",ag).maybeSingle();
+  let excluded = promo ? (promo.excluded_packages||[]).map(String) : [];
+  let accumEligible = promo && promo.accum_active && !excluded.includes(String(p.id));
+  let accCards=[];
+
+  if(accumEligible){
+    let {data:cntRow}=await db.from("customer_counters").select("*").eq("agent_id",ag).eq("package_id",p.id).eq("customer_phone",cphone).maybeSingle();
+    let newCount=(cntRow?cntRow.current_count:0)+q;
+    let earned=Math.floor(newCount / promo.required_count);
+    let rem=newCount % promo.required_count;
+    if(cntRow){
+      await db.from("customer_counters").update({current_count:rem}).eq("id",cntRow.id);
+    }else{
+      await db.from("customer_counters").insert([{agent_id:ag,package_id:p.id,customer_phone:cphone,current_count:rem}]);
+    }
+    if(earned>0){
+      let qAcc = db.from("cards").select("*").eq("package_id",p.id).eq("status","available");
+      if(usedIds.length) qAcc = qAcc.not("id","in","("+usedIds.join(",")+")");
+      let {data:ac}=await qAcc.limit(earned);
+      if(!ac||ac.length<earned) return m("كروت العرض التراكمي غير كافية","#fdd");
+      accCards=ac;
     }
   }
 
-  let msg="أكواد كروتك:\n"+cs.map(x=>x.code).join("\n");
-  if(giftCodes.length) msg+="\n\n🎁 كرت مجاني هدية من العرض:\n"+giftCodes.join("\n");
-  let txt=encodeURIComponent(msg);
-  m(giftCodes.length?"تم البيع + كرت مجاني 🎁!":"تم البيع!","#dfd");
-  window.open(`https://wa.me/967${cphone}?text=${txt}`,"_blank");
+  await db.from("seller_agent_wallets").update({balance:w.balance-cost}).eq("id",w.id);
+  await db.from("cards").update({status:"sold",sold_to:cphone,sold_by:u.id}).in("id",paidCards.map(x=>x.id));
+  if(instCards.length){
+    await db.from("cards").update({status:"gift",sold_to:cphone,sold_by:u.id}).in("id",instCards.map(x=>x.id));
+  }
+  if(accCards.length){
+    await db.from("cards").update({status:"gift",sold_to:cphone,sold_by:u.id}).in("id",accCards.map(x=>x.id));
+  }
+
+  await db.from("sales").insert([{seller_id:u.id,agent_id:ag,package_id:p.id,quantity:q,total_amount:cost,customer_phone:cphone}]);
+
+  let msg="أكواد كروتك:\n"+paidCards.map(x=>x.code).join("\n");
+  if(instCards.length) msg+="\n\n🎁 كرت إهداء فوري:\n"+instCards.map(x=>x.code).join("\n");
+  if(accCards.length) msg+="\n\n🎁 كرت مجاني هدية من العرض:\n"+accCards.map(x=>x.code).join("\n");
+
+  m("تم البيع بنجاح!"+(instCards.length||accCards.length?" مع المكافآت 🎁":""),"#dfd");
+  window.open(`https://wa.me/967${cphone}?text=${encodeURIComponent(msg)}`,"_blank");
   loadS();
 }
+
 if(u)home();
 </script>
 </body>
