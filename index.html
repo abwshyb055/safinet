@@ -262,11 +262,6 @@ input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within
 <body>
 <div id="offBar">📴 لا يوجد اتصال — يمكنك التصفح فقط، والبيع والإجراءات تتطلب اتصالاً</div>
 <div id="toast"></div>
-
-<footer id="safiFooter" style="text-align:center;padding:12px 10px 96px;color:#718096;font-size:10.5px;line-height:1.8">
-  <a href="tel:772414919" style="color:#1565c0;text-decoration:none;font-weight:800">الدعم: 772414919</a>
-  <div>جميع الحقوق محفوظة م/شاجع الهاملي</div>
-</footer>
 <div id="receiptArea"></div>
 
 <!-- تسجيل الدخول -->
@@ -373,14 +368,14 @@ input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within
   </div>
   <div id="aTab-sellers" class="wrap" style="display:none">
     <h2 style="font-size:19px;font-weight:900;margin:4px 0 10px">نقاط البيع والأرصدة 🏪</h2>
-    <div class="search"><span>🔍</span><input id="aSearchS" placeholder="بحث بالاسم أو المدينة أو الجوال..." oninput="renderASellers()"></div>
+    <div class="search"><span>🔍</span><input id="aSearchS" placeholder="بحث بالاسم أو الجوال أو المحافظة أو المدينة أو العنوان..." oninput="renderASellers()"></div>
     <div id="reqsBox" style="display:none"></div>
     <div id="aSellersList"></div>
 
     <div class="card" style="margin-top:12px">
       <h4 style="margin:0 0 4px">🔎 بحث وإضافة نقطة بيع</h4>
       <div class="sub" style="margin-bottom:6px">ابحث عن أي نقطة بيع مسجلة في التطبيق بالاسم أو الجوال أو المدينة أو العنوان لإضافتها لقائمتك وإيداع رصيد لها.</div>
-      <div class="search"><span>🔍</span><input id="aFindSeller" placeholder="اسم المحل أو الجوال أو المدينة أو العنوان..." oninput="renderFindSellers()"></div>
+      <div class="search"><span>🔍</span><input id="aFindSeller" placeholder="اسم المحل أو الجوال أو المحافظة أو المدينة أو العنوان..." oninput="renderFindSellers()"></div>
       <div id="aFindResults"></div>
     </div>
   </div>
@@ -789,7 +784,7 @@ async function saveEditUser(){
   if(r.error) return toast(r.error.message,'#c62828');
   closeM('editUserModal'); toast('تم الحفظ ✅','#2e7d32'); loadOwner();
 }
-async function delUser(id){ toast('الحذف النهائي معطّل لحماية سجل المبيعات والمحافظ. استخدم إيقاف الحساب بدلاً من الحذف.','#c62828'); }
+async function delUser(id){ if(!online()) return; var item=oAgents.concat(oSellers).filter(function(x){return x.id===id;})[0]; if(!confirm('حذف الحساب "'+(item?item.name:'')+'" نهائياً؟ لا يمكن التراجع.')) return; var r=await db.rpc('delete_user_cascade',{p_user_id:id}); if(r.error) return toast(r.error.message,'#c62828'); toast('تم الحذف 🗑','#2e7d32'); loadOwner(); }
 
 /* الوكيل */
 var aPkgs=[], aSellers=[], aPromo={accum_active:false,required_count:20,excluded_packages:[]}, aReqs=[], tmpEx=[], tmpHid=[], stmtSid=null, sFrom=null, sTo=null;
@@ -829,7 +824,7 @@ async function loadAgent(){
   var out=[], pk=p.data||[];
   for(var i=0;i<pk.length;i++){
     var x=pk[i];
-    var cnt=await c.from('cards').select('*',{count:'exact',head:true}).eq('package_id',x.id).eq('agent_id',u.id).eq('status','available');
+    var cnt=await c.from('cards').select('*',{count:'exact',head:true}).eq('agent_id',u.id).eq('package_id',x.id).eq('status','available');
     var av=cnt.count||0;
     out.push(Object.assign({},x,{_av:av,_low:av<=(x.min_stock||10)}));
   }
@@ -886,36 +881,32 @@ async function loadAllSellersForSearch(){
   if(!online()) return;
   var c=initDB(); if(!c) return;
   var r=await c.from('users').select('id,name,phone,city,governorate,area,address,shop_name').eq('role','seller').eq('status','active');
-  if(r.error){ $('aFindResults').innerHTML='<div class="sub" style="color:#c62828">تعذر تحميل نقاط البيع: '+esc(r.error.message)+'</div>'; return; }
   allSellersCache=(r.data||[]);
   renderFindSellers();
 }
 function renderFindSellers(){
   var box=$('aFindResults'); if(!box) return;
-  if(!allSellersCache.length && navigator.onLine && u && u.role==='agent'){ box.innerHTML='<div class="sub">جاري تحميل نقاط البيع للبحث...</div>'; loadAllSellersForSearch(); return; }
   var q=(($('aFindSeller')&&$('aFindSeller').value)||'').trim();
   if(!q){ box.innerHTML='<div class="sub">اكتب اسم المحل أو رقم الجوال أو المدينة أو العنوان للبحث.</div>'; return; }
   var list=allSellersCache.filter(function(s){ return matchAgent(s,q); });
   if(!list.length){ box.innerHTML='<div class="sub">لا توجد نتائج مطابقة</div>'; return; }
   box.innerHTML=list.map(function(s){
     var linked=aSellers.some(function(w){return w.seller_id===s.id;});
-    var details=[s.phone,s.city,s.address].filter(Boolean).map(esc).join(' • ');
-    var act=linked?'<button class="mini" style="background:#ef6c00;color:#fff" onclick="openDep(\''+s.id+'\')">إيداع</button><button class="mini pri" onclick="openStmt(\''+s.id+'\')">كشف</button>':'<button class="mini pri" onclick="linkAndDeposit(\''+s.id+'\')">ربط وإيداع</button>';
+    var details=[s.phone,s.governorate,s.city,s.area,s.address].filter(Boolean).map(esc).join(' • ');
+    var act=linked?'<button class="mini" style="background:#ef6c00;color:#fff" onclick="openDep(\''+s.id+'\')">إيداع</button><button class="mini pri" onclick="openStmt(\''+s.id+'\')">كشف</button>':'<button class="mini pri" onclick="linkAndDeposit(\''+s.id+'\')">ربط نقطة البيع</button>';
     return '<div class="agent-res" style="'+(linked?'border:1.8px solid #15966b;background:#f0fbf6':'')+'"><div style="min-width:0"><b>'+esc(s.shop_name||s.name)+'</b><div class="sub">'+details+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+act+'</div></div>';
   }).join('');
 }
-async function linkAndDeposit(sellerId){
+async function linkSellerOnly(sellerId){
   if(!online()) return;
   var c=initDB(); if(!c) return;
   var e1=await c.from('seller_agent_wallets').insert([{seller_id:sellerId,agent_id:u.id,balance:0,debt:0}]);
   if(e1.error && String(e1.error.message).indexOf('duplicate')===-1) return toast(e1.error.message,'#c62828');
   toast('تم ربط نقطة البيع بقائمتك ✅','#2e7d32');
   await loadAgent();
-  openDep(sellerId);
 }
 function openDep(sid){ var w=aSellers.filter(function(x){return x.seller_id===sid;})[0]; $('depSid').value=sid; $('depName').textContent='الرصيد: '+(w?w.balance:0)+' | المديونية: '+(w?w.debt:0); $('depAmt').value=''; openM('depModal'); }
 async function submitDep(act){
-  if(!u || u.role!=='agent' || viewMode==='agent' && u.role==='owner') return toast('الإيداع متاح للوكيل المسجل فقط، وليس من واجهة الإدارة.','#c62828');
   if(!online()) return;
   var sid=$('depSid').value, amt=Number(toEn($('depAmt').value));
   if(!amt||amt<=0) return toast('مبلغ غير صحيح','#c62828');
@@ -926,7 +917,6 @@ async function submitDep(act){
   if(stmtSid===sid && $('aTab-stmt').style.display==='block') renderStmt(sid);
 }
 function openPkg(id){
-  if(!u || u.role!=='agent') return toast('إدارة الباقات والمخزون متاحة للوكيل فقط.','#c62828');
   tmpHid=[];
   if(id){ var x=aPkgs.filter(function(p){return p.id===id;})[0]; if(!x) return; $('pkgMTitle').textContent='✏️ تعديل الباقة'; $('ePkgId').value=x.id; $('pName').value=x.name; $('pCust').value=x.price_customer; $('pSell').value=x.price_seller; $('pMin').value=x.min_stock||10; tmpHid=(x.hidden_sellers||[]).map(String); }
   else{ $('pkgMTitle').textContent='➕ باقة جديدة'; $('ePkgId').value=''; $('pName').value=''; $('pCust').value=''; $('pSell').value=''; $('pMin').value='10'; }
@@ -1082,7 +1072,6 @@ async function renderStmt(sid){
   b.innerHTML='<div class="card" style="border:1.7px solid #16202a;text-align:center"><span class="bdg bb">نقطة البيع</span><h3 style="margin:4px 0">'+esc(nm)+'</h3><div class="sub" style="direction:ltr">'+esc(w.seller&&w.seller.phone||'')+'</div></div><div class="debt-box"><div style="font-size:13px">إجمالي المديونية الحالية</div><div class="v">'+(w.debt||0)+' ريال</div><div style="font-size:13.5px">رصيد البيع: '+(w.balance||0)+' ريال</div></div><div class="row no-print" style="margin-bottom:10px"><button class="btn" style="margin:0" onclick="payDebt(\''+sid+'\')">💳 تسديد دفعة</button><button class="btn ol" style="margin:0" onclick="window.print()">🖨 طباعة</button></div><div class="row no-print" style="margin-bottom:10px"><button class="btn g" style="margin:0" onclick="openDep(\''+sid+'\')">💰 إيداع</button><button class="btn gr" style="margin:0" onclick="agentTab(\'sellers\')">↩ رجوع</button></div><div class="card"><div class="line"><span>إيداع كاش</span><b style="color:#2e7d32">'+cash+' ريال</b></div><div class="line"><span>إيداع آجل (مديونية)</span><b style="color:#c62828">'+def+' ريال</b></div><div class="line"><span>تسديدات</span><b style="color:#2e7d32">'+paid+' ريال</b></div><div class="line"><span>مبيعات الفترة</span><b>'+totS+' ريال</b></div></div>';
 }
 async function payDebt(sid){
-  if(!u || u.role!=='agent' || (u.role==='owner' && viewMode==='agent')) return toast('التسوية متاحة للوكيل المسجل فقط.','#c62828');
   if(!online()) return;
   var v=Number(toEn(prompt('مبلغ التسديد (ريال):','1000')||''));
   if(!v||v<=0) return;
@@ -1129,9 +1118,9 @@ async function loadSeller(){
   if(!navigator.onLine) return loadSellerOff();
   var c=initDB(); if(!c) return;
   var prev=$('sAgentSel').value;
-  var w=await c.from('seller_agent_wallets').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id);
+  var w=await c.from('seller_agent_wallets').select('*,agent:agent_id(name,phone,city,governorate,area,address,shop_name)').eq('seller_id',u.id);
   var ag=await c.from('users').select('id,name,phone,city,address,shop_name,role,status').eq('role','agent').eq('status','active');
-  var rq=await c.from('join_requests').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id).order('created_at',{ascending:false});
+  var rq=await c.from('join_requests').select('*,agent:agent_id(name,phone,city,governorate,area,address,shop_name)').eq('seller_id',u.id).order('created_at',{ascending:false});
   sWallets=w.data||[]; sAllAgents=ag.data||[]; sMyReqs=rq.data||[];
   renderSWallets(prev); renderJoin(); renderMyReqs(); await onAgentSel(); cacheS(); updateBars();
 }
@@ -1156,7 +1145,7 @@ function renderJoin(){
     var link=sWallets.some(function(w){return w.agent_id===a.id;});
     var rq=sMyReqs.filter(function(r){return r.agent_id===a.id;})[0];
     var act=(link?'<span class="pill ok">✓ مرتبط</span>':(rq&&rq.status==='pending'?'<span class="pill wn">⏳ طلب معلق</span>':(rq&&rq.status==='approved'?'<span class="pill ok">✓ موافق</span>':'<button class="mini pri" onclick="sendJoin(\''+a.id+'\')">طلب انضمام</button>')));
-    var details=[a.phone,a.city,a.address].filter(Boolean).map(esc).join(' • ');
+    var details=[a.phone,a.governorate,a.city,a.area,a.address].filter(Boolean).map(esc).join(' • ');
     return '<div class="agent-res" style="'+(link?'border:1.8px solid #15966b;background:#f0fbf6':'')+'"><div style="min-width:0"><b>'+esc(a.shop_name||a.name)+'</b><div class="sub">'+details+'</div></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(link?'<button class="mini pri" onclick="sellWith(\''+a.id+'\')">فتح الحساب</button>':'')+act+'</div></div>';
   }).join('');
 }
@@ -1172,7 +1161,7 @@ async function sendJoin(aid){
   var res; if(ex) res=await db.from('join_requests').update({status:'pending'}).eq('id',ex.id); else res=await db.from('join_requests').insert([{seller_id:u.id,agent_id:aid,status:'pending'}]);
   if(res.error && String(res.error.message).indexOf('duplicate')===-1) return toast(res.error.message,'#c62828');
   toast('تم إرسال الطلب ✅ بانتظار الوكيل','#2e7d32');
-  var rq=await db.from('join_requests').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id);
+  var rq=await db.from('join_requests').select('*,agent:agent_id(name,phone,city,governorate,area,address,shop_name)').eq('seller_id',u.id);
   sMyReqs=rq.data||[]; renderJoin(); renderMyReqs(); cacheS();
 }
 async function onAgentSel(){
@@ -1185,7 +1174,7 @@ async function onAgentSel(){
   var r=await c.from('packages').select('*').eq('agent_id',aid).eq('is_active',true).order('created_at',{ascending:false});
   var list=(r.data||[]).filter(function(p){ var hid=Array.isArray(p.hidden_sellers)?p.hidden_sellers.map(String):[]; return hid.indexOf(String(u.id))===-1; });
   var out=[];
-  for(var i=0;i<list.length;i++){ var p=list[i]; var cnt=await c.from('cards').select('*',{count:'exact',head:true}).eq('package_id',p.id).eq('agent_id',aid).eq('status','available'); out.push(Object.assign({},p,{avail:cnt.count||0})); }
+  for(var i=0;i<list.length;i++){ var p=list[i]; var cnt=await c.from('cards').select('*',{count:'exact',head:true}).eq('package_id',p.id).eq('status','available'); out.push(Object.assign({},p,{avail:cnt.count||0})); }
   sPkgs=out; sPkgCache[aid]=out; cacheS();
   if(!sPkgs.some(function(x){return x.id===sSelPkg;})) sSelPkg=null;
   renderSPkgs();
@@ -1279,5 +1268,6 @@ setInterval(function(){ if(u && navigator.onLine && document.visibilityState==='
 window.__sbReady.then(function(ok){ initDB(); initApp(); });
 </script>
 <script src="printer.js"></script>
+<div style="text-align:center;padding:10px 8px;color:#777;font-size:10px">الدعم: <a href="tel:772414919" style="color:inherit">772414919</a> · جميع الحقوق محفوظة م/شاجع الهاملي</div>
 </body>
 </html>
