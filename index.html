@@ -513,7 +513,7 @@ input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within
     <div class="card" style="margin-top:12px">
       <h4 style="margin:0 0 4px">➕ انضمام لوكيل جديد</h4>
       <div class="sub" style="margin-bottom:6px">ابحث عن الوكيل بالاسم أو المدينة أو الجوال ثم أرسل طلب انضمام.</div>
-      <div class="search"><span>🔍</span><input id="sJoinSearch" placeholder="ابحث عن وكيل..." oninput="renderJoin()"></div>
+      <div class="search"><span>🔍</span><input id="sJoinSearch" placeholder="الاسم أو الجوال أو المحافظة أو العنوان..." oninput="renderJoin()"></div>
       <div id="joinResults"></div>
     </div>
   </div>
@@ -573,8 +573,9 @@ input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within
   <input type="hidden" id="upPkgId">
   <input type="file" id="cardFile" accept=".pdf,.txt,.csv,text/plain,application/pdf" onchange="readCardFile(event)">
   <div class="sub">يدعم PDF / TXT / CSV أو الكتابة اليدوية (كود في كل سطر)</div>
-  <textarea id="codes" rows="5" placeholder="أكواد الكروت..."></textarea>
-  <button class="btn g" onclick="upCards()">رفع الكروت</button>
+  <textarea id="codes" rows="5" placeholder="أكواد الكروت..." oninput="previewCardCodes()"></textarea>
+  <div id="cardsPreview" class="sub" style="background:#eef7ff;border:1px solid #cfe5fa;border-radius:10px;padding:9px;margin:7px 0">أدخل الأكواد أو اختر ملفاً لمعاينة العدد والتكرار قبل الحفظ.</div>
+  <button class="btn g" onclick="upCards()">رفع الأكواد بعد المعاينة</button>
   <button class="btn gr" onclick="closeM('upModal')">إغلاق</button>
 </div></div>
 
@@ -630,19 +631,30 @@ input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within
   <input id="setPin" type="password" placeholder="••••">
   <hr style="margin:12px 0;border:none;border-top:1px solid #e3eaf2">
   <h4 style="margin:0 0 4px">🖨 الطابعة الحرارية</h4>
-  <div class="sub">تطبع عبر نافذة الطباعة في الهاتف (اختر الطابعة البلوتوث/الحرارية من قائمة الطباعة).</div>
-  <label class="lbl">عرض الورق</label>
-  <select id="prWidth"><option value="58">58mm</option><option value="80">80mm</option></select>
-  <label class="lbl">اسم الطابعة (للتوضيح)</label><input id="prName" placeholder="مثال: Xprinter 58">
+  <div class="sub">الطابعة الافتراضية: Xprinter XP-P326B بعرض 72mm. إعداد Bluetooth محفوظ هنا؛ الطباعة المباشرة تحتاج جسر Android أصلياً متوافقاً، ولا توفر صفحة الويب وحدها اتصال Bluetooth Classic موثوقاً.</div>
+  <label class="lbl">موديل الطابعة</label>
+  <select id="prModel" onchange="onPrinterModelChange()">
+    <option value="XP-P326B">Xprinter XP-P326B — افتراضية</option>
+    <option value="XP-P201A">Xprinter XP-P201A</option>
+    <option value="GENERIC-58">طابعة حرارية عامة 58mm (ESC/POS)</option>
+    <option value="GENERIC-80">طابعة حرارية عامة 80mm (ESC/POS)</option>
+  </select>
+  <label class="lbl">طريقة الاتصال</label>
+  <select id="prConnection"><option value="bluetooth">Bluetooth</option><option value="usb">USB</option><option value="wifi">Wi-Fi / شبكة</option><option value="system">حسب نافذة الطباعة</option></select>
+  <label class="lbl">عرض الطباعة</label>
+  <select id="prWidth"><option value="48">48mm</option><option value="58">58mm</option><option value="72">72mm — XP-P326B</option><option value="80">80mm</option></select>
+  <label class="lbl">اسم الطابعة (للتوضيح)</label><input id="prName" placeholder="Xprinter XP-P326B">
   <label class="lbl">عنوان الإيصال</label><input id="prHeader" placeholder="صافي نت">
   <label class="lbl">نص أسفل الإيصال</label><input id="prFooter" placeholder="شكراً لتعاملكم معنا">
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:800"><input type="checkbox" id="prAuto" style="width:20px;height:20px;margin:0"> طباعة الإيصال تلقائياً بعد البيع</label>
   <button class="btn g" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-  <button class="btn ol" onclick="testPrint()">🖨 اختبار الطباعة</button>
+  <button class="btn ol" onclick="testPrint()">🖨 اختبار الطباعة (نافذة النظام حالياً)</button>
   <button class="btn gr" onclick="closeM('settingsModal')">إلغاء</button>
 </div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 /* 1) تحميل مكتبة Supabase مع بدائل */
 (function(){
   var urls=[
@@ -752,26 +764,44 @@ function matchText(obj,q,keys){
 function matchAgent(a,q){ return matchText(a,q,['name','shop_name','phone','city','governorate','area','address']); }
 function matchSeller(w,q){ return matchText(w&&w.seller||{},q,['name','shop_name','phone','city','governorate','area','address']); }
 
-/* الطابعة (الإعداد الأساسي؛ printer.js يطورها للطباعة المباشرة) */
-var printer={width:58,name:'',header:'صافي نت',footer:'شكراً لتعاملكم معنا',auto:false};
-try{ printer=Object.assign(printer,JSON.parse(localStorage.getItem('sn_printer')||'{}')); }catch(e){}
+/* إعدادات الطابعة؛ الطباعة الحالية عبر نافذة النظام، والاتصال المباشر يحتاج جسر Android أصلياً. */
+var printer={model:'XP-P326B',connection:'bluetooth',width:72,name:'Xprinter XP-P326B',header:'صافي نت',footer:'شكراً لتعاملكم معنا',auto:false};
+try{
+  var savedPrinter=JSON.parse(localStorage.getItem('sn_printer')||'{}');
+  printer=Object.assign({},printer,savedPrinter);
+  if(!savedPrinter.model){
+    printer.model='XP-P326B';
+    printer.width=72;
+    if(!savedPrinter.name) printer.name='Xprinter XP-P326B';
+  }
+}catch(e){}
+function onPrinterModelChange(){
+  var model=$('prModel').value;
+  var defaults={'XP-P326B':72,'XP-P201A':48,'GENERIC-58':58,'GENERIC-80':80};
+  $('prWidth').value=String(defaults[model]||72);
+  $('prName').value=(model==='GENERIC-58'?'طابعة حرارية عامة 58mm':model==='GENERIC-80'?'طابعة حرارية عامة 80mm':'Xprinter '+model);
+}
 function loadPrinterUI(){
-  $('prWidth').value=String(printer.width||58);
-  $('prName').value=printer.name||'';
-  $('prHeader').value=printer.header||'';
-  $('prFooter').value=printer.footer||'';
+  $('prModel').value=printer.model||'XP-P326B';
+  $('prConnection').value=printer.connection||'bluetooth';
+  $('prWidth').value=String(printer.width||72);
+  $('prName').value=printer.name||'Xprinter XP-P326B';
+  $('prHeader').value=printer.header||'صافي نت';
+  $('prFooter').value=printer.footer||'شكراً لتعاملكم معنا';
   $('prAuto').checked=!!printer.auto;
 }
 function savePrinterUI(){
-  printer.width=Number($('prWidth').value)||58;
-  printer.name=$('prName').value.trim();
+  printer.model=$('prModel').value||'XP-P326B';
+  printer.connection=$('prConnection').value||'bluetooth';
+  printer.width=Number($('prWidth').value)||72;
+  printer.name=$('prName').value.trim()||'Xprinter XP-P326B';
   printer.header=$('prHeader').value.trim();
   printer.footer=$('prFooter').value.trim();
   printer.auto=$('prAuto').checked;
   localStorage.setItem('sn_printer',JSON.stringify(printer));
 }
 function printReceipt(lines){
-  var w=(printer.width==80?'80mm':'58mm');
+  var w=(Number(printer.width)||72)+'mm';
   var area=$('receiptArea');
   area.style.width=w;
   area.innerHTML='<div style="font-family:Cairo,sans-serif;width:'+w+';padding:4px;text-align:center;font-size:12px;color:#000">'
@@ -1062,7 +1092,7 @@ async function loadAgent(){
   if(!navigator.onLine) return loadAgentOff();
   var c=initDB(); if(!c) return;
   var p=await c.from('packages').select('*').eq('agent_id',u.id).order('created_at',{ascending:false});
-  var w=await c.from('seller_agent_wallets').select('*,seller:seller_id(name,phone,city,area,shop_name)').eq('agent_id',u.id);
+  var w=await c.from('seller_agent_wallets').select('*,seller:seller_id(name,phone,city,address,shop_name)').eq('agent_id',u.id);
   var pr=await c.from('promotions').select('*').eq('agent_id',u.id).maybeSingle();
   var jr=await c.from('join_requests').select('*,seller:seller_id(name,phone,city)').eq('agent_id',u.id).eq('status','pending');
   if(p.error) return toast(p.error.message,'#c62828');
@@ -1136,7 +1166,7 @@ function renderASellers(){
   list.forEach(function(x){
     var s=x.seller||{};
     box.innerHTML+='<div class="sp" onclick="openStmt(\''+x.seller_id+'\')">'
-      +'<div class="sp-top"><div><b class="sp-name">'+esc(s.name||'نقطة بيع')+'</b><div class="sub" style="direction:ltr;text-align:right">('+esc(s.phone||'')+')</div>'+(s.city?'<div class="sub">📍 '+esc(s.city)+'</div>':'')+'</div><span class="bdg bon">نقطة البيع</span></div>'
+      +'<div class="sp-top"><div><b class="sp-name">'+esc(s.name||'نقطة بيع')+'</b><div class="sub" style="direction:ltr;text-align:right">('+esc(s.phone||'')+')</div>'+([s.city,s.address].filter(Boolean).length?'<div class="sub">📍 '+[s.city,s.address].filter(Boolean).map(esc).join(' • ')+'</div>':'')+'</div><span class="bdg bon">نقطة البيع</span></div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">'
       +'<div><div class="sub">الرصيد:</div><b class="sp-bal">'+x.balance+' ريال</b>'+(Number(x.debt||0)>0?'<div class="debt-tag">مديونية: '+x.debt+' ريال</div>':'')+'</div>'
       +'<div style="display:flex;gap:6px" onclick="event.stopPropagation()"><button class="mini" style="background:#ef6c00;color:#fff" onclick="openDep(\''+x.seller_id+'\')">إيداع</button><button class="mini pri" onclick="openStmt(\''+x.seller_id+'\')">كشف</button></div>'
@@ -1239,7 +1269,7 @@ async function viewCards(id){
 function openUp(id){
   $('upPkgId').value=id;
   $('upPkgName').textContent='الباقة: '+(aPkgs.filter(function(p){return p.id===id;})[0]?aPkgs.filter(function(p){return p.id===id;})[0].name:'');
-  $('codes').value='';
+  $('codes').value=''; previewCardCodes();
   openM('upModal');
 }
 async function exportCards(id){
@@ -1250,20 +1280,28 @@ async function exportCards(id){
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cards.txt'; a.click();
 }
 function extractCodes(t){
-  var s={}, o=[];
+  var o=[];
   toEn(t).split(/[\n,;\t ]+/).forEach(function(x){
     x=x.trim().replace(/^[-•*:]+|[:.,]+$/g,'');
-    if(x.length<3||x.length>80||!/[A-Za-z0-9]/.test(x)) return;
-    if(!s[x]){ s[x]=1; o.push(x); }
+    if(x.length>=3&&x.length<=80&&/[A-Za-z0-9]/.test(x)) o.push(x);
   });
   return o;
+}
+function uniqueCodes(list){
+  var seen=Object.create(null), out=[], dup=0;
+  list.forEach(function(code){ if(seen[code]) dup++; else {seen[code]=1;out.push(code);} });
+  return {codes:out,duplicates:dup};
+}
+function previewCardCodes(){
+  var raw=extractCodes($('codes').value), parsed=uniqueCodes(raw), box=$('cardsPreview');
+  box.innerHTML='الأكواد المقروءة: <b>'+raw.length+'</b> — الفريدة: <b>'+parsed.codes.length+'</b> — المكرر داخل النص: <b style="color:'+(parsed.duplicates?'#c62828':'#2e7d32')+'">'+parsed.duplicates+'</b><br><span>سيتم فحص الموجود مسبقاً في قاعدة البيانات قبل الحفظ.</span>';
 }
 async function readCardFile(e){
   var f=e.target.files[0]; if(!f) return;
   try{
     var txt='';
-    if(f.name.toLowerCase().indexOf('.pdf')!==-1 || f.type==='application/pdf'){
-      if(!window.pdfjsLib) return toast('مكتبة PDF غير محملة','#c62828');
+    if(f.name.toLowerCase().endsWith('.pdf') || f.type==='application/pdf'){
+      if(!window.pdfjsLib) throw new Error('مكتبة قراءة PDF لم تُحمّل. تحقق من الإنترنت ثم أعد المحاولة.');
       var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
       for(var i=1;i<=pdf.numPages;i++){
         var c=await (await pdf.getPage(i)).getTextContent();
@@ -1271,21 +1309,34 @@ async function readCardFile(e){
       }
     } else txt=await f.text();
     var codes=extractCodes(txt);
-    if(!codes.length) return toast('لم توجد أكواد','#c62828');
-    $('codes').value=codes.join('\n');
-    toast('تم استخراج '+codes.length+' كود','#2e7d32');
+    if(!codes.length) return toast('لم توجد أكواد قابلة للاستخراج','#c62828');
+    $('codes').value=codes.join('\n'); previewCardCodes();
+    toast('تم استخراج '+codes.length+' عنصر؛ راجع المعاينة قبل الحفظ','#2e7d32');
   }catch(err){ toast('فشل قراءة الملف: '+err.message,'#c62828'); }
   finally{ e.target.value=''; }
 }
 async function upCards(){
   if(!online()) return;
-  var pid=$('upPkgId').value, codes=extractCodes($('codes').value);
-  if(!codes.length) return toast('أدخل أكواداً','#c62828');
-  var rows=codes.map(function(code){ return {package_id:pid,agent_id:u.id,code:code,status:'available'}; });
+  var pid=$('upPkgId').value, raw=extractCodes($('codes').value), parsed=uniqueCodes(raw), codes=parsed.codes;
+  if(!pid) return toast('اختر الباقة أولاً','#c62828');
+  if(!codes.length) return toast('أدخل أكواداً صحيحة','#c62828');
+  var existing=[], chunkSize=100;
+  for(var i=0;i<codes.length;i+=chunkSize){
+    var part=codes.slice(i,i+chunkSize);
+    var chk=await db.from('cards').select('code').in('code',part);
+    if(chk.error) return toast('تعذر فحص الأكواد الموجودة: '+chk.error.message,'#c62828');
+    existing=existing.concat((chk.data||[]).map(function(x){return x.code;}));
+  }
+  var old=Object.create(null); existing.forEach(function(x){old[x]=1;});
+  var fresh=codes.filter(function(x){return !old[x];});
+  $('cardsPreview').innerHTML='المعاينة قبل الحفظ: <b>'+codes.length+'</b> كود فريد — مكرر داخل الملف: <b>'+parsed.duplicates+'</b> — موجود مسبقاً في النظام: <b style="color:'+(codes.length-fresh.length?'#c62828':'#2e7d32')+'">'+(codes.length-fresh.length)+'</b> — جديد جاهز للحفظ: <b style="color:#2e7d32">'+fresh.length+'</b>';
+  if(!fresh.length) return toast('كل الأكواد موجودة مسبقاً؛ لم يتم حفظ أي سجل جديد','#ef6c00');
+  if(!confirm('المعاينة: '+fresh.length+' كود جديد، '+(codes.length-fresh.length)+' موجود مسبقاً، و'+parsed.duplicates+' تكرار داخل الملف. هل تحفظ الأكواد الجديدة فقط؟')) return;
+  var rows=fresh.map(function(code){ return {package_id:pid,agent_id:u.id,code:code,status:'available'}; });
   var r=await db.from('cards').upsert(rows,{onConflict:'code',ignoreDuplicates:true}).select();
   if(r.error) return toast(r.error.message,'#c62828');
-  toast('تم رفع '+(r.data?r.data.length:codes.length)+' كود ✅','#2e7d32');
-  closeM('upModal'); loadAgent();
+  toast('تم حفظ '+(r.data?r.data.length:fresh.length)+' كود جديد، وتجاهل '+(codes.length-fresh.length)+' موجود مسبقاً ✅','#2e7d32');
+  $('codes').value=''; previewCardCodes(); closeM('upModal'); loadAgent();
 }
 
 /* العروض */
@@ -1423,15 +1474,15 @@ async function loadSeller(){
   if(!navigator.onLine) return loadSellerOff();
   var c=initDB(); if(!c) return;
   var prev=$('sAgentSel').value;
-  var w=await c.from('seller_agent_wallets').select('*,agent:agent_id(name,phone,city)').eq('seller_id',u.id);
-  var ag=await c.from('users').select('id,name,phone,city,shop_name').eq('role','agent').eq('status','active');
-  var rq=await c.from('join_requests').select('*,agent:agent_id(name,phone,city)').eq('seller_id',u.id).order('created_at',{ascending:false});
+  var w=await c.from('seller_agent_wallets').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id);
+  var ag=await c.from('users').select('id,name,phone,city,address,shop_name,role,status').eq('role','agent').eq('status','active');
+  var rq=await c.from('join_requests').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id).order('created_at',{ascending:false});
   sWallets=w.data||[]; sAllAgents=ag.data||[]; sMyReqs=rq.data||[];
   renderSWallets(prev); renderJoin(); renderMyReqs(); await onAgentSel(); cacheS(); updateBars();
 }
 function renderSWallets(prev){
   var box=$('sWallets'), sel=$('sAgentSel');
-  box.innerHTML=''; sel.innerHTML='';
+  box.innerHTML=''; sel.innerHTML='<option value="">اختر من الوكلاء المرتبطين فقط</option>';
   if(!sWallets.length) box.innerHTML='<div class="card"><div class="sub" style="text-align:center">لم تنضم لأي وكيل بعد</div></div>';
   sWallets.forEach(function(x){
     box.innerHTML+='<div class="card-b"><div style="display:flex;justify-content:space-between;align-items:center">'
@@ -1448,10 +1499,14 @@ function sellWith(aid){
   onAgentSel();
 }
 function renderJoin(){
-  var q=($('sJoinSearch')&&$('sJoinSearch').value)||'';
-  var list=sAllAgents.filter(function(a){ return matchAgent(a,q); });
+  var q=(($('sJoinSearch')&&$('sJoinSearch').value)||'').trim();
   var box=$('joinResults');
-  if(!list.length){ box.innerHTML='<div class="sub">لا يوجد وكلاء</div>'; return; }
+  if(!q){
+    box.innerHTML='<div class="sub">اكتب اسم الوكيل أو رقم هاتفه أو المحافظة أو العنوان لعرض النتائج.</div>';
+    return;
+  }
+  var list=sAllAgents.filter(function(a){ return matchAgent(a,q); });
+  if(!list.length){ box.innerHTML='<div class="sub">لا توجد نتائج مطابقة لبحثك</div>'; return; }
   box.innerHTML=list.map(function(a){
     var link=sWallets.some(function(w){return w.agent_id===a.id;});
     var rq=sMyReqs.filter(function(r){return r.agent_id===a.id;})[0];
@@ -1459,7 +1514,8 @@ function renderJoin(){
       :(rq&&rq.status==='pending'?'<span class="pill wn">⏳ طلب معلق</span>'
       :(rq&&rq.status==='approved'?'<span class="pill ok">✓ موافق</span>'
       :'<button class="mini pri" onclick="sendJoin(\''+a.id+'\')">طلب انضمام</button>')));
-    return '<div class="agent-res"><div><b>'+esc(a.name)+'</b><div class="sub">'+esc(a.phone||'')+(a.city?' - '+esc(a.city):'')+'</div></div>'+act+'</div>';
+    var details=[a.phone,a.city,a.address].filter(Boolean).map(esc).join(' • ');
+    return '<div class="agent-res" style="'+(link?'border:1.8px solid #15966b;background:#f0fbf6':'')+'"><div style="min-width:0"><b>'+esc(a.shop_name||a.name)+'</b><div class="sub">'+details+'</div></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(link?'<button class="mini pri" onclick="sellWith(\''+a.id+'\')">فتح الحساب</button>':'')+act+'</div></div>';
   }).join('');
 }
 function renderMyReqs(){
@@ -1478,7 +1534,7 @@ async function sendJoin(aid){
   else res=await db.from('join_requests').insert([{seller_id:u.id,agent_id:aid,status:'pending'}]);
   if(res.error && String(res.error.message).indexOf('duplicate')===-1) return toast(res.error.message,'#c62828');
   toast('تم إرسال الطلب ✅ بانتظار الوكيل','#2e7d32');
-  var rq=await db.from('join_requests').select('*,agent:agent_id(name,phone,city)').eq('seller_id',u.id);
+  var rq=await db.from('join_requests').select('*,agent:agent_id(name,phone,city,address,shop_name)').eq('seller_id',u.id);
   sMyReqs=rq.data||[];
   renderJoin(); renderMyReqs(); cacheS();
 }
@@ -1655,6 +1711,5 @@ window.__sbReady.then(function(ok){
   initApp();
 });
 </script>
-<script src="printer.js"></script>
 </body>
 </html>
