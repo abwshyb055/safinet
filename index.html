@@ -42,7 +42,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 .auth h1{text-align:center;font-size:28px;font-weight:900;color:#0b5cab;margin:0}
 .links{display:flex;justify-content:space-between;margin:8px 2px;font-size:13px;font-weight:800;color:#0b5cab;cursor:pointer}
 .seg2{display:flex;background:#fff;border:1.5px solid #cfdbe8;border-radius:15px;padding:4px;gap:4px;margin:8px 0}
-.seg2 button{flex:1;border:none;background:transparent;padding:10px;border-radius:11px;font-weight:800;color:#41546b;cursor:pointer;margin:0}
+.seg2 button{flex:1;border:none;background:transparent;padding:10px;border-radius:11px;font-weight:800;color:#41546b;cursor:pointer;margin:0;font-size:13.5px}
 .seg2 button.on{background:#e6f6f0;color:#0d7a5f;box-shadow:inset 0 0 0 1.5px #0d8f6d}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
 .stat{background:#fff;border-radius:15px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06);border-right:4px solid #0d7fd6}
@@ -115,7 +115,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
 <div id="toast"></div>
 <div id="receiptArea"></div>
 
-<!-- ===== تسجيل الدخول ===== -->
+<!-- تسجيل الدخول -->
 <div id="loginScreen" class="screen" style="display:block">
   <div class="auth">
     <div class="logo">🌐</div>
@@ -134,7 +134,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== إنشاء حساب ===== -->
+<!-- إنشاء حساب -->
 <div id="registerScreen" class="screen">
   <div class="topbar"><div class="ico" onclick="show('loginScreen')">→</div><div class="ttl">إنشاء حساب</div><div style="width:32px"></div></div>
   <div class="auth">
@@ -161,7 +161,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== انتظار موافقة المالك ===== -->
+<!-- انتظار الموافقة -->
 <div id="pendingScreen" class="screen">
   <div class="auth" style="padding-top:60px;text-align:center">
     <div class="card">
@@ -174,7 +174,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== لوحة المالك ===== -->
+<!-- لوحة المالك -->
 <div id="ownerScreen" class="screen">
   <div class="topbar">
     <div class="ico" onclick="logout()">🚪</div>
@@ -202,7 +202,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== واجهة الوكيل ===== -->
+<!-- واجهة الوكيل -->
 <div id="agentScreen" class="screen">
   <div class="topbar">
     <div class="ico" onclick="logout()">🚪</div>
@@ -237,7 +237,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== واجهة نقطة البيع ===== -->
+<!-- واجهة نقطة البيع -->
 <div id="sellerScreen" class="screen">
   <div class="topbar">
     <div class="ico" onclick="logout()">🚪</div>
@@ -268,6 +268,12 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
         <div><div class="sub">الكمية</div><div class="qty"><button type="button" onclick="chQty(-1)">−</button><input id="qty" type="number" value="1" min="1" onchange="updTot()"><button type="button" onclick="chQty(1)">+</button></div></div>
         <div><div class="sub">جوال المشتري</div><input id="cphone" placeholder="7XXXXXXX" type="tel" style="margin-top:4px"></div>
       </div>
+      <div class="sub" style="margin-top:8px;font-weight:800">طريقة إرسال/طباعة الكرت:</div>
+      <div class="seg2" style="margin-bottom:4px">
+        <button type="button" id="smWA" class="on" onclick="setSendMode('whatsapp')">واتساب</button>
+        <button type="button" id="smSMS" onclick="setSendMode('sms')">SMS</button>
+        <button type="button" id="smPrint" onclick="setSendMode('print')">🖨 طباعة</button>
+      </div>
       <div id="sTot" class="sub" style="margin:9px 0;font-weight:800;color:#0b5cab"></div>
       <button id="btnSell" class="btn g" onclick="sell()">✓ تنفيذ عملية البيع</button>
     </div>
@@ -287,7 +293,7 @@ input:focus,select:focus,textarea:focus{border-color:#0d7fd6;background:#fff}
   </div>
 </div>
 
-<!-- ===== النوافذ ===== -->
+<!-- النوافذ -->
 <div id="pkgModal" class="modal-bg"><div class="modal">
   <h3 id="pkgMTitle">➕ باقة جديدة</h3>
   <input type="hidden" id="ePkgId">
@@ -485,7 +491,7 @@ function matchText(obj,q,keys){
 function matchAgent(a,q){ return matchText(a,q,['name','shop_name','phone','city','governorate','area','address']); }
 function matchSeller(w,q){ return matchText(w&&w.seller||{},q,['name','shop_name','phone','city','governorate','area','address']); }
 
-/* الطابعة */
+/* الطابعة (الإعداد الأساسي؛ printer.js يطورها للطباعة المباشرة) */
 var printer={width:58,name:'',header:'صافي نت',footer:'شكراً لتعاملكم معنا',auto:false};
 try{ printer=Object.assign(printer,JSON.parse(localStorage.getItem('sn_printer')||'{}')); }catch(e){}
 function loadPrinterUI(){
@@ -571,7 +577,7 @@ async function saveSettings(){
   toast('تم حفظ الإعدادات ✅','#2e7d32');
 }
 
-/* ===== المصادقة ===== */
+/* المصادقة */
 var regRole='agent';
 function setRole(r){
   regRole=r;
@@ -649,7 +655,7 @@ async function refreshPending(){
   goHome();
 }
 
-/* ===== المالك ===== */
+/* المالك */
 var oAgents=[], oSellers=[], oData={};
 function ownerTab(t){
   ['agents','sellers','reports'].forEach(function(x){
@@ -773,7 +779,7 @@ async function delUser(id){
   toast('تم الحذف 🗑','#2e7d32'); loadOwner();
 }
 
-/* ===== الوكيل ===== */
+/* الوكيل */
 var aPkgs=[], aSellers=[], aPromo={accum_active:false,required_count:20,excluded_packages:[]}, aReqs=[], tmpEx=[], tmpHid=[], stmtSid=null, sFrom=null, sTo=null;
 function agentTab(t){
   ['packages','sellers','stmt','reports','comm'].forEach(function(x){ var e=$('aTab-'+x); if(e) e.style.display=(x===t?'block':'none'); });
@@ -1124,8 +1130,17 @@ async function loadAReports(){
     +'<div class="line"><span>الباقات</span><b>'+aPkgs.length+'</b></div>';
 }
 
-/* ===== نقطة البيع ===== */
+/* نقطة البيع */
 var sWallets=[], sAllAgents=[], sMyReqs=[], sPkgs=[], sPkgCache={}, sSelPkg=null, isSelling=false;
+var sendMode=localStorage.getItem('sn_send_mode')||'whatsapp';
+function setSendMode(m){
+  sendMode=m;
+  try{ localStorage.setItem('sn_send_mode',m); }catch(e){}
+  var a=$('smWA'), b=$('smSMS'), c=$('smPrint');
+  if(a) a.className=(m==='whatsapp'?'on':'');
+  if(b) b.className=(m==='sms'?'on':'');
+  if(c) c.className=(m==='print'?'on':'');
+}
 function sellerTab(t){
   ['agents','sell','wallet','reports'].forEach(function(x){
     var e=$('sTab-'+x); if(e) e.style.display=(x===t?'block':'none');
@@ -1262,6 +1277,23 @@ function updSellBtn(){
   else if(isSelling){ b.disabled=true; b.textContent='جاري التنفيذ...'; }
   else { b.disabled=false; b.textContent='✓ تنفيذ عملية البيع'; }
 }
+function buildCardReceipt(pkgName, q, data, ph){
+  var lines=[];
+  lines.push('<b>'+(pkgName||'')+'</b>');
+  lines.push('الكمية: '+q);
+  lines.push('الإجمالي: '+(data.total_cost||'')+' ريال');
+  lines.push('جوال الزبون: '+ph);
+  (data.paid_codes||[]).forEach(function(c,i){
+    lines.push('كرت '+(i+1)+': '+c);
+  });
+  if(data.instant_codes && data.instant_codes.length){
+    data.instant_codes.forEach(function(c,i){ lines.push('🎁 هدية '+(i+1)+': '+c); });
+  }
+  if(data.accum_codes && data.accum_codes.length){
+    data.accum_codes.forEach(function(c,i){ lines.push('🎁 مجاني '+(i+1)+': '+c); });
+  }
+  return lines;
+}
 async function sell(){
   if(isSelling||!online()) return;
   var ag=$('sAgentSel').value, pid=sSelPkg, q=Math.max(1,Number($('qty').value)||1), ph=normPhone($('cphone').value);
@@ -1274,18 +1306,29 @@ async function sell(){
     if(r.error) throw r.error;
     var data=r.data;
     if(!data||data.success===false) return toast('خطأ: '+((data&&data.error)||'تعذر البيع'),'#c62828');
+
     var msg='أكواد كروتك:\n'+(data.paid_codes||[]).join('\n');
     if(data.instant_codes&&data.instant_codes.length) msg+='\n\n🎁 كرت إهداء فوري:\n'+data.instant_codes.join('\n');
     if(data.accum_codes&&data.accum_codes.length) msg+='\n\n🎁 كرت مجاني من العرض:\n'+data.accum_codes.join('\n');
-    toast('تم البيع بنجاح ✅','#2e7d32');
-    if(printer.auto){
-      var lines=['الباقة: '+esc(pkgObj?pkgObj.name:''),'الكمية: '+q,'الإجمالي: '+(data.total_cost||'')+' ريال','جوال الزبون: '+ph,'الأكواد: '+(data.paid_codes||[]).join(', ')];
-      if(data.instant_codes&&data.instant_codes.length) lines.push('🎁 هدية: '+data.instant_codes.join(', '));
-      if(data.accum_codes&&data.accum_codes.length) lines.push('🎁 مجاني: '+data.accum_codes.join(', '));
-      printReceipt(lines);
+
+    var receiptLines=buildCardReceipt(pkgObj?pkgObj.name:'', q, data, ph);
+
+    if(sendMode==='print'){
+      toast('تم البيع ✅ — جاري إرسال الكرت للطابعة 🖨','#2e7d32');
+      printReceipt(receiptLines);
+    } else if(sendMode==='sms'){
+      toast('تم البيع ✅ — جاري فتح الرسائل لإرسال الكرت','#2e7d32');
+      window.open('sms:+967'+ph+'?body='+encodeURIComponent(msg),'_blank');
+      if(printer.auto) printReceipt(receiptLines);
+    } else {
+      toast('تم البيع ✅ — جاري فتح واتساب لإرسال الكرت','#2e7d32');
+      window.open('https://wa.me/967'+ph+'?text='+encodeURIComponent(msg),'_blank');
+      if(printer.auto) printReceipt(receiptLines);
     }
-    window.open('https://wa.me/967'+ph+'?text='+encodeURIComponent(msg),'_blank');
-    $('cphone').value=''; $('qty').value='1'; sSelPkg=null;
+
+    $('cphone').value='';
+    $('qty').value='1';
+    sSelPkg=null;
     await loadSeller();
   }catch(err){ toast('خطأ: '+err.message,'#c62828'); }
   finally{ isSelling=false; updSellBtn(); }
@@ -1316,9 +1359,10 @@ async function loadSReports(){
     +'<div class="line"><span>القيمة</span><b>'+l.reduce(function(z,x){return z+Number(x.total_amount||0);},0)+' ريال</b></div>';
 }
 
-/* ===== الإقلاع ===== */
+/* الإقلاع */
 function initApp(){
   populateCities(); setRole('agent'); updOff();
+  setSendMode(sendMode);
   if(u && u.phone){ if($('loginPhone')&&!$('loginPhone').value) $('loginPhone').value=u.phone; }
   if(!u){ show('loginScreen'); return; }
   if(!navigator.onLine){ goHome(); return; }
@@ -1350,6 +1394,6 @@ window.__sbReady.then(function(ok){
   initApp();
 });
 </script>
-  <script src="printer.js"></script>
+<script src="printer.js"></script>
 </body>
 </html>
