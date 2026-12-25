@@ -263,6 +263,111 @@ input:focus,select:focus,textarea:focus{border-color:var(--sn-teal);background:#
 #loginScreen .auth>.card .btn#btnLogin{background:linear-gradient(135deg,#08766f,#0d9488)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(13,148,136,.22)!important}
 #loginScreen .auth>.card h2{color:var(--sn-navy)!important}
 #loginScreen .auth .links{color:var(--sn-teal-dark)!important}
+
+
+/* ==========================================================
+   SAFINET — VISUAL MATCH: NAVY / ROYAL BLUE / GOLD
+   Reference: user-approved SafiNet luxury UI board.
+   Visual-only overrides. Existing IDs, data and JS actions remain.
+   ========================================================== */
+:root{
+  --sn-navy:#062b50;
+  --sn-navy2:#073d70;
+  --sn-blue:#087fc2;
+  --sn-blue2:#075b99;
+  --sn-gold:#e4b85e;
+  --sn-gold2:#f6d991;
+  --sn-ice:#edf5fc;
+  --sn-line:#cbdced;
+  --sn-text:#102b45;
+  --sn-muted:#647b91;
+  --sn-shadow:0 7px 20px rgba(5,43,80,.11);
+}
+html,body{background:var(--sn-ice)!important;color:var(--sn-text)!important}
+body{background:radial-gradient(ellipse at 10% 0%,#dcecfb 0,transparent 38%),linear-gradient(180deg,#f5f9fd,#eaf3fb)!important}
+button,input,select,textarea{font-family:'Cairo','Tajawal',sans-serif}
+/* Royal blue application bars */
+.topbar{background:linear-gradient(125deg,#041f3d 0%,#064b83 58%,#0879b7 100%)!important;color:#fff!important;border-bottom:2px solid var(--sn-gold)!important;box-shadow:0 6px 18px rgba(3,37,70,.22)!important}
+.topbar .ttl{color:#fff!important;text-shadow:0 1px 2px #001b34}
+.topbar .ico{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}
+/* Profile strip becomes the dark welcome card shown in reference */
+.profile-bar{background:linear-gradient(120deg,#062c52,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid rgba(228,184,94,.8)!important;border-radius:19px!important;box-shadow:0 9px 23px rgba(4,43,78,.20)!important;position:relative;overflow:hidden}
+.profile-bar:after{content:"";position:absolute;left:-25px;bottom:-31px;width:170px;height:58px;border-top:3px solid var(--sn-gold);border-radius:50%;transform:rotate(-9deg);opacity:.9;pointer-events:none}
+.profile-bar .pname,.profile-bar .pmeta{color:#fff!important;position:relative;z-index:1}
+.profile-bar .pname{font-size:15px!important;font-weight:900}
+.profile-bar .pmeta{opacity:.86}
+.profile-bar button{position:relative;z-index:2;background:linear-gradient(135deg,#f7d98f,#d7a94e)!important;color:#18334b!important;border:0!important;border-radius:20px!important}
+/* Frosted white cards and crisp blue outlines */
+.card,.card-b,.sp,.pkg,.agent-res,.rad-pkg,.modal{background:linear-gradient(150deg,#fff,#f2f7fc)!important;border:1px solid #c9d9e9!important;border-radius:18px!important;box-shadow:0 5px 15px rgba(4,47,83,.09)!important}
+.card{padding:16px!important}
+.card-b{padding:13px!important}
+.section,h1,h2,h3,h4{color:#082f57!important}
+.sub,.pmeta{color:#637b92}
+/* Inputs */
+input,select,textarea,.field,.search{background:#f7fbff!important;border:1px solid #bfd1e3!important;color:#102e4c!important;border-radius:13px!important}
+input:focus,select:focus,textarea:focus,.field:focus-within,.search:focus-within{border-color:#1387c5!important;box-shadow:0 0 0 3px rgba(8,127,194,.12)!important}
+.field input,.search input{background:transparent!important;border:0!important}
+.field .lead{color:#075b99!important}
+/* Main and secondary actions */
+.btn{background:linear-gradient(135deg,#087fb8,#064b82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;box-shadow:0 6px 15px rgba(5,67,112,.20)!important}
+.btn.g{background:linear-gradient(135deg,#16a765,#087b50)!important}
+.btn.r{background:linear-gradient(135deg,#d94b51,#a92635)!important}
+.btn.o{background:linear-gradient(135deg,#f0bd5b,#c98c2d)!important;color:#16334e!important}
+.btn.gr{background:#e5edf5!important;color:#27445e!important;box-shadow:none!important}
+.btn.ol{background:#fff!important;color:#075b99!important;border:1.5px solid #1683bd!important;box-shadow:none!important}
+.mini.pri{background:linear-gradient(135deg,#087fb8,#064b82)!important;color:#fff!important}
+.act{color:#075b99!important}
+/* Login screen: pale glass card, Wi-Fi mark, blue CTA and gold detail */
+#loginScreen{min-height:100vh;background:linear-gradient(150deg,#eaf4fc 0%,#fff 50%,#e8f2fb 100%)!important;position:relative;isolation:isolate;overflow:hidden}
+#loginScreen:before{content:"";position:absolute;z-index:-1;top:-120px;left:-100px;width:330px;height:250px;border:2px solid rgba(8,127,194,.16);border-radius:48%;transform:rotate(-18deg);box-shadow:0 14px 0 -12px rgba(228,184,94,.9),0 28px 0 -24px rgba(8,127,194,.5)}
+#loginScreen:after{content:"";position:absolute;z-index:-1;bottom:-120px;right:-100px;width:360px;height:210px;border-top:3px solid var(--sn-gold);border-radius:50%;transform:rotate(-12deg);box-shadow:0 -12px 0 -9px #087fc2}
+#loginScreen .auth{max-width:470px;padding:24px 16px 35px}
+#loginScreen .logo{width:106px;height:86px;margin:4px auto 7px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
+#loginScreen .logo svg{width:100%;height:100%;overflow:visible}
+#loginScreen .logo svg path{fill:none;stroke:#0785c6;stroke-width:7;stroke-linecap:round}
+#loginScreen .logo svg path.gold{stroke:#e4b85e;stroke-width:4}
+#loginScreen .logo svg circle{fill:#087fb8}
+#loginScreen .auth h1{font-size:30px!important;color:#082f57!important;margin:0!important}
+#loginScreen .brand-en{font-family:'Cairo','Tajawal',sans-serif;font-size:22px;font-weight:900;color:#0a3158;text-align:center;direction:ltr;margin-top:-2px;margin-bottom:7px}
+#loginScreen .brand-tagline{color:#536d85!important;font-weight:700;margin-bottom:14px!important}
+#loginScreen .auth>.card{margin-top:12px!important;padding:21px 18px!important;border:1px solid #c5d8e9!important;border-radius:22px!important;background:rgba(255,255,255,.92)!important;box-shadow:0 14px 35px rgba(5,47,83,.12)!important}
+#loginScreen .auth>.card h2{color:#082f57!important;font-size:22px!important}
+#loginScreen .auth .links{color:#075b99!important}
+#loginScreen #btnLogin{background:linear-gradient(135deg,#087fb8,#063e70)!important;color:#fff!important;min-height:50px!important;border-radius:13px!important}
+/* Package cards and stock labels */
+.pkg{border:1px solid #bfd2e4!important;border-radius:17px!important}
+.pkg h4,.sp-name,.rad-pkg .nm{color:#082f57!important}
+.bdg.bb{background:#e3effa!important;color:#075b99!important}
+.bdg.bg,.bon,.pill.ok{background:#e4f5eb!important;color:#087b50!important}
+.bdg.br{background:#fbe8e9!important;color:#b72e3c!important}
+.rad-pkg.sel{border:2px solid #087fc2!important;background:#edf7ff!important}
+.rad-pkg.sel .rad-c{border-color:#087fc2!important}
+.rad-pkg.sel .rad-c:after{background:#087fc2!important}
+.rad-pkg .cost{color:#0875b1!important}
+/* Wallet and agent banners: navy-to-blue with gold trim */
+.banner,#sBanner{background:linear-gradient(125deg,#052b50,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid var(--sn-gold)!important;border-radius:18px!important;box-shadow:0 8px 20px rgba(4,43,78,.18)!important}
+.banner .nm,.banner .bl{color:#fff!important}
+#wTotal{background:linear-gradient(125deg,#052b50,#075b96 68%,#087eae)!important;color:#fff!important;border:1px solid var(--sn-gold)!important;border-radius:18px!important;box-shadow:0 8px 20px rgba(4,43,78,.18)!important}
+#sTot{background:#eaf4fc!important;border:1px solid #c7d9e9!important;color:#082f57!important}
+/* Dashboard statistics */
+.stat{background:linear-gradient(145deg,#fff,#edf5fc)!important;border:1px solid #cbdced!important;border-right:4px solid #087fc2!important;border-radius:17px!important;box-shadow:0 5px 14px rgba(4,47,83,.09)!important}
+.stat.w{border-right-color:#e0ad4f!important}.stat.g{border-right-color:#20a36b!important}.stat.m{border-right-color:#8d78c4!important}
+.stat b{color:#082f57!important}
+/* Bottom tabs: clean white bar, royal blue selected tab */
+.nav{background:rgba(255,255,255,.97)!important;border-top:1px solid #c9d9e9!important;box-shadow:0 -5px 18px rgba(4,47,83,.10)!important;backdrop-filter:blur(12px)}
+.nav-i{color:#5f7489!important}
+.nav-i .ic{color:#143c60!important}
+.nav-i.on{color:#075b99!important}
+.nav-i.on .ic{background:#e5f1fa!important;color:#087fc2!important}
+.fab{background:linear-gradient(135deg,#087fb8,#063e70)!important;color:#fff!important;border:1px solid var(--sn-gold)!important}
+/* Modal and alerts */
+.modal{border:1px solid #d7b66f!important}
+.modal h3{color:#082f57!important}
+#offBar{background:#062b50!important;border:1px solid var(--sn-gold)!important;color:#f6d991!important}
+#toast{border-radius:14px!important}
+@media(min-width:700px){#loginScreen .auth{padding-top:38px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -273,9 +378,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--sn-teal);background:#
 <!-- تسجيل الدخول -->
 <div id="loginScreen" class="screen" style="display:block">
   <div class="auth">
-    <div class="logo">🌐</div>
+    <div class="logo" aria-label="SafiNet"><svg viewBox="0 0 100 74" role="img" aria-hidden="true"><path d="M14 28C34 8 66 8 86 28"/><path d="M25 40C39 27 61 27 75 40"/><path d="M38 52C45 46 55 46 62 52"/><circle cx="50" cy="63" r="4"/><path class="gold" d="M12 65C31 76 68 77 89 59"/></svg></div>
     <h1>صافي نت</h1>
-    <div class="sub" style="text-align:center;margin-bottom:14px">نظام بيع الكروت والشبكات</div>
+    <div class="brand-en">SafiNet</div>
+    <div class="sub brand-tagline" style="text-align:center;margin-bottom:14px">نظام إدارة وبيع الكروت والشبكات</div>
     <div class="card">
       <h2 style="margin:0 0 4px;font-size:20px;font-weight:900">تسجيل الدخول</h2>
       <div class="sub">أدخل رقم هاتفك وكلمة المرور للمتابعة</div>
