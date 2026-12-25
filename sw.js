@@ -1,4 +1,4 @@
-const CACHE = 'safinet-shell-v20';
+const CACHE = 'safinet-shell-v21';
 const ASSETS = [
   './',
   './index.html',
