@@ -1307,7 +1307,7 @@ async function sell(){
     var data=r.data;
     if(!data||data.success===false) return toast('خطأ: '+((data&&data.error)||'تعذر البيع'),'#c62828');
 
-    var msg='أكواد كروتك:\n'+(data.paid_codes||[]).join('\n');
+    var msg='أرقام كروتك:\n'+(data.paid_codes||[]).join('\n');
     if(data.instant_codes&&data.instant_codes.length) msg+='\n\n🎁 كرت إهداء فوري:\n'+data.instant_codes.join('\n');
     if(data.accum_codes&&data.accum_codes.length) msg+='\n\n🎁 كرت مجاني من العرض:\n'+data.accum_codes.join('\n');
 
