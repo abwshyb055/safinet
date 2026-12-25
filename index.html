@@ -506,18 +506,28 @@ function setRole(r){regRole=r;document.getElementById('rAgent').className=r==='a
 function populateCities(){const s=document.getElementById('regCity');CITIES.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o);});}
 
 async function doLogin(){
-  if(!online())return;
-  const phone=normPhone(document.getElementById('loginPhone').value);
-  const pass=document.getElementById('loginPass').value.trim();
-  if(!phone||!pass)return toast('أدخل الهاتف وكلمة المرور','#c62828');
-  const client=initDB(); if(!client)return toast('فشل تحميل مكتبة Supabase','#c62828');
-  const {data:user,error}=await client.from('users').select('*').eq('phone',phone).maybeSingle();
-  if(error)return toast('خطأ: '+error.message,'#c62828');
-  if(!user)return toast('لا يوجد حساب بهذا الرقم','#c62828');
-  if(String(user.pin)!==String(pass))return toast('كلمة المرور غير صحيحة','#c62828');
-  if(user.role==='agent'&&user.status==='pending'){u=user;saveU();showPending();return;}
-  if(user.status==='suspended'||user.status==='rejected')return toast('الحساب موقوف أو مرفوض','#c62828');
-  u=user;saveU();document.getElementById('loginPass').value='';home();
+  try{
+    const rawPhone=document.getElementById('loginPhone').value;
+    const rawPass=document.getElementById('loginPass').value;
+    const phone=normPhone(rawPhone);
+    const pass=toEn(rawPass).trim();
+    alert('القيم: الهاتف=['+phone+']  كلمة المرور=['+pass+']  الاتصال='+navigator.onLine);
+    if(!phone||!pass){ toast('أدخل الهاتف وكلمة المرور','#c62828'); alert('أكمل الهاتف وكلمة المرور'); return; }
+    if(!navigator.onLine){ toast('لا يوجد اتصال','#c62828'); alert('لا يوجد اتصال بالإنترنت'); return; }
+    const client=initDB();
+    if(!client){ toast('فشل تحميل المكتبة','#c62828'); alert('فشل تحميل مكتبة Supabase (CDN)'); return; }
+    const res=await client.from('users').select('*').eq('phone',phone).maybeSingle();
+    if(res.error){ toast('خطأ: '+res.error.message,'#c62828'); alert('خطأ من قاعدة البيانات: '+res.error.message); return; }
+    const user=res.data;
+    if(!user){ toast('لا يوجد حساب بهذا الرقم','#c62828'); alert('لا يوجد حساب بهذا الرقم: '+phone); return; }
+    alert('الحساب: '+user.name+' | الدور: '+user.role+' | الحالة: '+user.status+' | كلمة المرور في القاعدة: '+user.pin);
+    if(String(user.pin)!==String(pass)){ toast('كلمة المرور غير صحيحة','#c62828'); alert('كلمة المرور غير صحيحة. المكتوب=['+pass+'] والمطلوب=['+user.pin+']'); return; }
+    if(user.role==='agent'&&user.status==='pending'){ u=user; saveU(); showPending(); return; }
+    if(user.status==='suspended'||user.status==='rejected'){ toast('الحساب موقوف أو مرفوض','#c62828'); alert('الحساب موقوف أو مرفوض'); return; }
+    u=user; saveU(); document.getElementById('loginPass').value=''; home();
+  }catch(err){
+    alert('خطأ غير متوقع: '+(err && err.message ? err.message : err));
+  }
 }
 
 async function doRegister(){
