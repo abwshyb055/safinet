@@ -1,4 +1,4 @@
-const CACHE = 'safinet-v2-shell-11';
+const CACHE = 'safinet-v2-shell-12';
 const SHELL = ['./','./index.html','./manifest.json','./assets/styles.css','./assets/icon.svg','./js/app.js','./js/config.js','./js/demo-data.js','./js/supabase-service.js','./js/printer.js','./js/native-android.js'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
