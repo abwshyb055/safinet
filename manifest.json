@@ -1,21 +1,13 @@
 {
   "name": "صافي نت - SafiNet",
   "short_name": "صافي نت",
-  "description": "نظام بيع الكروت والشبكات",
-  "start_url": "./",
+  "description": "نظام إدارة الشبكات والوكلاء ونقاط البيع والكروت",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0d7fd6",
-  "theme_color": "#0d7fd6",
-  "dir": "rtl",
-  "lang": "ar",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#f3f6fa",
+  "theme_color": "#102a43",
+  "icons": [{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

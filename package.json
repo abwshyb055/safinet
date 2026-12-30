@@ -1,0 +1,26 @@
+{
+  "name": "safinet-v2",
+  "version": "2.0.16",
+  "private": true,
+  "description": "SafiNet Arabic RTL network, agent and POS management application",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:build:debug": "cd android && gradle assembleDebug",
+    "check": "python3 tests/check_project.py",
+    "android:doctor": "npx cap doctor",
+    "android:preflight": "node scripts/android-preflight.mjs",
+    "android:build:debug:local": "bash ./android-build.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/status-bar": "^7.0.3",
+    "@capacitor/network": "^7.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
